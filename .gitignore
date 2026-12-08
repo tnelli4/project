@@ -1,0 +1,12 @@
+claude/
+
+data/raw-data/
+data/processed-data/
+
+audio/
+xtra/
+
+_site/
+.quarto/
+
+.DS_Store
