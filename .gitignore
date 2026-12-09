@@ -10,3 +10,5 @@ _site/
 .quarto/
 
 .DS_Store
+
+keys.env
