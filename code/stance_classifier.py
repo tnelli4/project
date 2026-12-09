@@ -285,11 +285,17 @@ def run_classify(args):
 
     print(f"{len(posts)} posts -> {len(pool)} after author dedupe")
 
+    # A post can match more than one game's query — a "NBA games today" listing
+    # hits every game it names. Those rows are kept rather than deduped,
+    # because the label is game-relative: the same "let's go Lakers" is `away`
+    # in Lakers@Rockets and `home` in Rockets@Lakers. So the unit here is
+    # (game, post), and the batch key has to be too — post_id alone collides
+    # and the whole batch is rejected.
     requests = []
     for p in pool:
         _, away, home, *_ = p["game_slug"].split("-")
         requests.append(Request(
-            custom_id=str(p["id"]),
+            custom_id=f"{p['game_slug']}_{p['id']}",
             params=MessageCreateParamsNonStreaming(
                 model=MODEL,
                 max_tokens=MAX_TOKENS,
@@ -331,7 +337,7 @@ def run_classify(args):
         w.writerow(["post_id", "game_slug", "author_id", "label",
                     "confidence", "text"])
         for p in pool:
-            pred = by_id.get(str(p["id"]))
+            pred = by_id.get(f"{p['game_slug']}_{p['id']}")
             if not pred:
                 continue
             w.writerow([p["id"], p["game_slug"], p["author_id"],
