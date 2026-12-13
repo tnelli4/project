@@ -26,6 +26,36 @@ Over the course of this project, I will be examining the following research ques
 
 ## Literature Review
 
+### Prediction Markets as Forecasting Instruments
+Prediction markets have been widely studied as an effective forecasting tool or feature. I can personally attest to this as well, since at work, we use prediction markets as a feature in our forecast to predict the outcome of US elections. In theory, markets aggregate various sources of public and private information into a singular price.As Wolfers and Zitzewitz [@wolfers2004prediction] note, "prediction markets are often more accurate than polls or expert opinions." This is because prediction markets incentivize participants to reveal their true beliefs about the likelihood of an event occurring.
+
+### Sentiment and Sports Betting Prices
+
+The closest analysis to this project and source of inspritation is Feddersen, Humphreys, and Soebbing [@feddersen2018sentiment]. They analysed 33,000+ NBA games from 1981-2012 and found that bookmakers shade point speads on games involving popular teams, consistent with sentiment bias. Shading is an adjustment to the betting price to profit off of expected betting behavior of the public. In this case, the public is expected to bet on popular teams, so the bookmaker adjusts the price to make betting on the popular team less attractive, in order to maximize profits. This is consistent with sentiment bias, where fans of popular teams are more likely to bet on their team regardless of the actual probability of winning. This paper led me to my research question of how a sentiment relates to a betting market where it is a moneyline market, and where the price is set by a continuous auction rather than a bookmaker.
+
+### Measuring Stance at Scale
+
+When analyzing sentiment at scale, it is necessary to have a reliable, cheap, and efficient method for measuring sentiment. Gilardi, Alizadeh, and Kubli [@gilardi2023chatgpt] served as the methodological inspriation for this projects sentiment collection. They show that ChatGPT beats a contract worker on tweet stance detection by about 25 percentage points, at under $0.003 per annotation, across thousands of tweets. They trained an annotator on sets of the ground truth labeled by experts, then used an LLM with a expert created promptto score against it. The LLM came out faster and cheaper, proving its use at scale compared to a human. I use a similar approach to measure stance at scale in order to get the necessary data for this project. 
+
+### Stance Detection and Prediction Markets
+
+Recent non-peer reviewed work has begun applying stance detection to prediction markets using the comment section under market listings, and endogenous to it. Thomas Mbrice [@mbrice2026stance] treats this as a classifcation problem on 2,229 Polymarket comments without testing market behavior. Sultan and Morstatter [@sultan2026conversation] evaluate comment-derived signals against trading activity, buying direction, and changes in the leading outcome across 79 markets. The latter did test stance against event resolution and found that collapsing a each market to a single stance summary for predicting winning outcome is no better than chance. They also test unconditional on price.
+
+### Gaps in the Existing Literature
+
+This project contributes to the literature on sentiment and prediction markets in primarily two ways. The gaps are summarized below, along with how this project addresses them.
+
+1. Sentiment is typically proxies by popularity, likes, or betting volume. This project measures sentimeny directly from fan engagement on X, using a stance detection LLM prompt to measure sentiment at scale. 
+
+2. Previous sentiment and betting price studies focus on bookmaker-set prices, where sentiment enters through deliberate shading. This project extends that work to prediction markets, where prices are set by a continous auction. Sentiment enters through the actions of traders, rather than deliberate shading by a bookmaker.
+
+3. Recent, non peer reviewed, work applying stance detection to prediction market uses comments written by traders who set the price, in a comment section under the event market. When they test event outcomes, they collapsed each market into a single agregate sentiment, and doesn't condition on price. This project measures stance among fans on a separate platform, in a fixed window before tip-off, and tests it against outcomes with price controlled for.
+
+## References
+
+::: {#refs}
+:::
+
 
 
 
