@@ -14,3 +14,6 @@ _site/
 keys.env
 /.quarto/
 **/*.quarto_ipynb
+
+exampleprojects.txt
+_notebook-backups/
