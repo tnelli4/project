@@ -1,8 +1,8 @@
 ---
-title: "Landing page"
+title: "Home"
 ---
 
-##  Fan Sentiment and Market Efficiency in NBA Prediction Markets
+# Fan Sentiment and Market Efficiency in NBA Prediction Markets
 By Tommy Carpinelli
 
 ## Overview
@@ -18,10 +18,10 @@ Over the course of this project, I will be examining the following research ques
    - Price-quintile calibration curve with Wilson intervals, and a Hosmer-Lemeshow test of the whole curve.
 
 2. With the market price controlled for, does pre-game fan sentiment on X have any predictive information about NBA game outcomes?
-   - Weighted logistic and linear probability models with home- and away-team fixed effects and clustered standard errors, compared by likelihood ratio.
+   - Logistic regression of the outcome on the market price, with and without stance added, compared by likelihood ratio.
 
-3. Does the fan-favored team underperform at its price, i.e Does sentiment-driven overpricing exist in NBA prediction markets?
-   - Sign and stability of the stance coefficient across a specification curve of 1,062 analytic choices, with a permutation test for joint inference.
+3. Does the fan-favored team underperform at its price, i.e. does sentiment-driven overpricing exist in NBA prediction markets?
+   - Sign and stability of the stance coefficient across a specification curve of 1,062 analytic choices, spanning weighted and unweighted fits, team fixed effects and clustered standard errors, with a permutation test for joint inference.
 
 4. Does measured stance add anything beyond raw mention volume?
    - Cross-validated comparison of a mention-share baseline against classified stance, scored by Brier and log loss.
@@ -30,149 +30,73 @@ Over the course of this project, I will be examining the following research ques
    - Ridge regression and random forest on the change in log-odds price, evaluated by cross-validated R².
 
 ## Audience
-This project is going to be most relevant to forecasting and market-efficiency researchers. Prediction markets are relatively new, and they may differ in their behavior from traditional betting systems with bookmakers. This project will provide insight into how sentiment enters into a prediction market, and whether it is predictive of outcomes.
+This project is going to be most relevant to forecasting and market-efficiency researchers. Consumer-accessible widespread prediction market use is relatively new, and the use may differ in their behavior from traditional betting systems with bookmakers. 
 
-It is also relevant to computational social scientists, or anyone interesting in building a sentiment pipeline.  I find in multiple independent ways that stance direction ins't recoverable from text alone, and that a stance prompt given to an LLM is the most effective way to measure stance at scale. This project provides a blueprint for how to do that and can be generalized to other domains.
+It is also relevant to computational social scientists, or anyone interested in building a sentiment pipeline. I find in multiple independent ways that stance direction isn't recoverable from vocabulary or semantic similarity alone, and needs a model that reads context. A stance prompt given to an LLM was more effective than the alternatives I tested. This project provides a blueprint for how to do that and can be generalized to other domains.
 
 ## Motivation
-The personal motivation for me to research this topic is becasue prediction markets are incredibly practical and useful tools for forecasting. I was interested in how sentiment enters into a prediction market. Sports markets were chosen as a breath of fresh air from the political markets that I have been working with, although the surplus of political tweets given the midterm cycle would make an interesting future application of this project.
+The personal motivation for me to research this topic is because prediction markets are incredibly practical and useful tools for forecasting. I was interested in how sentiment enters into a prediction market. Sports markets were chosen as a breath of fresh air from the political markets that I have been working with, although the surplus of political tweets given the midterm cycle would make an interesting future application of this project.
 
+## Data and Project Outline
+
+This project pulls data from Polymarket and X. Polymarket provides the price and outcome of NBA game event markets. While X provides the social media posts of what fans were saying about those games in the 24 hours leading up to tip-off. The price tells us what traders believed about the outcome, not how fans were feeling about the game. The posts tell us what fans were feeling, but not about how they were betting. I then join the data at the game level, to test whether sentiment has any predictive information about outcomes, and whether it is reflected in the market price.
+
+### The data
+
+The Polymarket data comes from the Polymarket API, which provides a full history of every market and its price. I pulled every NBA game market Polymarket had closed, which returned 1,450 markets running from 2025-11-16 to 2026-12-12. Of those, 1,431 were settled and carried the price tokens needed to pull a price history, and 1,266 of those also had more than $100,000 in trading volume, which is the pool I sampled from. I systematically sampled 300 of those games to collect data on. 299 games had pricing data for 24 hours, 12 hours, and 1 hour before tip-off. The price data was completely free.
+
+X's search API was used to pull posts from the 24 hours leading up to tip-off for each sampled game. The query was designed to capture posts that mentioned either team alongside fan language or NBA jargon. It returned 9,072 posts from 6,432 distinct authors across 321 games. This is more than the 300 sampled because an earlier pilot slice of 22 games was also collected and kept. The cost of this data was $45.36. I hand-labelled 200 posts to create and validate a stance classifier LLM prompt, which was then used to classify the remaining posts.
+
+| | |
+|---|---|
+| Market universe | 1,450 closed NBA game markets, 1,431 settled with price tokens |
+| Sample | 300 games, systematically sampled from 2025-11-30 to 2026-11-25 |
+| Prices | Snapshots at T-24h, T-12h, and T-1h before tip-off, free from the Polymarket API |
+| Posts | 9,072 from X full-archive search, 24-hour pre-game window |
+| Scale | 321 games, 6,432 distinct authors, $45.36 spent on X |
+| Validation | 200 posts hand-labelled to score classifier |
+| After cleaning | 8,262 posts, 299 games, 256 in the analysis sample |
+
+
+
+### How the project is organised
+
+Each page below is one stage of the pipeline, in the order the data moved through it.
+
+- Data collection builds the game universe, draws the sample, pulls the price snapshots, and retrieves the X data.
+- Data cleaning collapses thousands of post-level labels into one stance measure per game.
+- Exploratory data analysis covers market calibration, the distributions of each measure, and the first look at the relationship between stance and outcomes.
+- Unsupervised learning tests whether stance is recoverable from the text without any labels at all.
+- Supervised learning covers the three prediction targets and the efficiency regression that the project is built around.
 
 ## Literature Review
 
 ### Prediction Markets as Forecasting Instruments
-Prediction markets have been widely studied as an effective forecasting tool or feature. I can personally attest to this as well, since at work, we use prediction markets as a feature in our forecast to predict the outcome of US elections. In theory, markets aggregate various sources of public and private information into a singular price.As Wolfers and Zitzewitz [@wolfers2004prediction] note, "prediction markets are often more accurate than polls or expert opinions." This is because prediction markets incentivize participants to reveal their true beliefs about the likelihood of an event occurring.
+Prediction markets have been widely studied as an effective forecasting tool or feature. I can personally attest to this as well, since at work, we use prediction markets as a feature in our forecast to predict the outcome of US elections. In theory, markets aggregate various sources of public and private information into a singular price. As Wolfers and Zitzewitz [@wolfers2004prediction] note, prediction markets are often more accurate than polls or expert opinions. This is because prediction markets incentivize participants to reveal their true beliefs about the likelihood of an event occurring.
 
 ### Sentiment and Sports Betting Prices
 
-The closest analysis to this project and source of inspritation is Feddersen, Humphreys, and Soebbing [@feddersen2018sentiment]. They analysed 33,000+ NBA games from 1981-2012 and found that bookmakers shade point speads on games involving popular teams, consistent with sentiment bias. Shading is an adjustment to the betting price to profit off of expected betting behavior of the public. In this case, the public is expected to bet on popular teams, so the bookmaker adjusts the price to make betting on the popular team less attractive, in order to maximize profits. This is consistent with sentiment bias, where fans of popular teams are more likely to bet on their team regardless of the actual probability of winning. This paper led me to my research question of how a sentiment relates to a betting market where it is a moneyline market, and where the price is set by a continuous auction rather than a bookmaker.
+The closest analysis to this project and source of inspiration is Feddersen, Humphreys, and Soebbing [@feddersen2018sentiment]. They analysed 33,000+ NBA games from 1981-2012 and found that bookmakers shade point spreads on games involving popular teams, consistent with sentiment bias. Shading is an adjustment to the betting price to profit off of expected betting behavior of the public. In this case, the public is expected to bet on popular teams, so the bookmaker adjusts the price to make betting on the popular team less attractive, in order to maximize profits. This is consistent with sentiment bias, where fans of popular teams are more likely to bet on their team regardless of the actual probability of winning. This paper led me to my research question of how sentiment relates to a betting market where it is a moneyline market, and where the price is set by a continuous auction rather than a bookmaker.
 
 ### Measuring Stance at Scale
 
-When analyzing sentiment at scale, it is necessary to have a reliable, cheap, and efficient method for measuring sentiment. Gilardi, Alizadeh, and Kubli [@gilardi2023chatgpt] served as the methodological inspriation for this projects sentiment collection. They show that ChatGPT beats a contract worker on tweet stance detection by about 25 percentage points, at under $0.003 per annotation, across thousands of tweets. They trained an annotator on sets of the ground truth labeled by experts, then used an LLM with a expert created promptto score against it. The LLM came out faster and cheaper, proving its use at scale compared to a human. I use a similar approach to measure stance at scale in order to get the necessary data for this project. 
+When analyzing sentiment at scale, it is necessary to have a reliable, cheap, and efficient method for measuring sentiment. Gilardi, Alizadeh, and Kubli [@gilardi2023chatgpt] served as the methodological inspiration for this project's sentiment collection. They show that ChatGPT beats crowd workers on tweet stance detection by about 25 percentage points, at under $0.003 per annotation, across 2,382 tweets. Trained annotators produced the ground truth labels, and ChatGPT was scored against them zero-shot, without being given any labelled examples first. The LLM came out faster and cheaper, proving its use at scale compared to crowd-sourced labelling. I use a similar approach to measure stance at scale in order to get the necessary data for this project. 
 
 ### Stance Detection and Prediction Markets
 
-Recent non-peer reviewed work has begun applying stance detection to prediction markets using the comment section under market listings, and endogenous to it. Thomas Mbrice [@mbrice2026stance] treats this as a classifcation problem on 2,229 Polymarket comments without testing market behavior. Sultan and Morstatter [@sultan2026conversation] evaluate comment-derived signals against trading activity, buying direction, and changes in the leading outcome across 79 markets. The latter did test stance against event resolution and found that collapsing a each market to a single stance summary for predicting winning outcome is no better than chance. They also test unconditional on price.
+Recent non-peer reviewed work has begun applying stance detection to prediction markets using the comment section under market listings. Thomas Mbrice [@mbrice2026stance] runs a classification analysis on 2,229 Polymarket comments without testing them against prices or event outcomes. Sultan and Morstatter [@sultan2026conversation] derive signal from comments and test them against trading activity. The latter did test stance against event resolution and found that collapsing each market to a single stance summary for predicting winning outcome is no better than chance. Their test was also unconditional on price.
 
 ### Gaps in the Existing Literature
 
-This project contributes to the literature on sentiment and prediction markets in primarily two ways. The gaps are summarized below, along with how this project addresses them.
+This project contributes to the literature on sentiment and prediction markets in three ways. The gaps are summarized below, along with how this project addresses them.
 
-1. Sentiment is typically proxies by popularity, likes, or betting volume. This project measures sentimeny directly from fan engagement on X, using a stance detection LLM prompt to measure sentiment at scale. 
+1. Sentiment is typically proxied by popularity, likes, or betting volume. This project measures sentiment directly from fan engagement on X, using a stance detection LLM prompt to measure sentiment at scale. 
 
-2. Previous sentiment and betting price studies focus on bookmaker-set prices, where sentiment enters through deliberate shading. This project extends that work to prediction markets, where prices are set by a continous auction. Sentiment enters through the actions of traders, rather than deliberate shading by a bookmaker.
+2. Previous sentiment and betting price studies focus on bookmaker-set prices, where sentiment enters through deliberate shading. This project extends that work to prediction markets, where prices are set by a continuous auction. If sentiment enters at all, it would have to come through the actions of traders rather than deliberate shading by a bookmaker.
 
-3. Recent, non peer reviewed, work applying stance detection to prediction market uses comments written by traders who set the price, in a comment section under the event market. When they test event outcomes, they collapsed each market into a single agregate sentiment, and doesn't condition on price. This project measures stance among fans on a separate platform, in a fixed window before tip-off, and tests it against outcomes with price controlled for.
+3. Recent, non-peer reviewed, work applying stance detection to prediction market uses comments written by traders who set the price, in a comment section under the event market. When they test event outcomes, they collapsed each market into a single aggregate sentiment, and didn't condition on price. This project measures stance among fans on a separate platform, in a fixed window before tip-off, and tests it against outcomes with price controlled for.
 
 ## References
 
 ::: {#refs}
 :::
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-**Audio instructions:**
-
-If you want, you can listen to the instructions:
-
-<audio controls><source src="audio/landing-page-instructions.mp3" type="audio/mpeg"></audio>
-
-<sup> **Source**: Text-to-speech conversion done with Amazon Polly on AWS </sup>
-
-`Note`: These audio instructions should not be included in your final submission or repository, once you are done wiht them, please delete the files and remove them from the website. 
-
-## Getting Started
-
-To begin the project, first read the instruction document ([click here](instructions/overview.qmd)). This document is also accessible from the navigation bar.
-
-Once you’ve completed that, you can proceed with the instructions found throughout the website.
-
-## What to Include on This Page
-
-This is the landing page for your project. Content from this page can be reused in sections of your final report.
-
-### Create an "About You" Page  
-
-- Develop your "About You" page. You can reuse content from previous assignments.
-- You can include the content here or on a separate page.
-   - It’s recommended to create one "About You" page for all DSAN projects, with links to your various class projects.
-
-### Create a Landing Page for Your Project  
-
-- Summarize your topic, its significance, related work, and the questions you plan to explore.
-- Draft an introduction with at least **5 research questions**. These may evolve as your project progresses, since data science is an iterative process.
-- Include your data science questions on this page.
-
-### Literature review
-
-Once you decide on a topic, you should `ALWAYS START WITH A LITERATURE REVIEW`, this is particularly important for academic projects.
-
-The literature review is the most important part of most projects. 
-
-It allows you to; 
-
-* 1. Determine what is already known and what has already been tried, so that you `don't re-invent the wheel`.
-* 2. It makes you more of a subject matter expert, allowing you to `ask the right questions`, `target impactful projects`, and `communicate with other professionals`.
-
-> Doing a project that you think will change the world, only to find at the end that a very similar version of your project was already done in the 1980's, isn't a great use of time.
-
-In this section, please do a literature review and cite at least **3 academic publications** per group member, and include **internal academic citations**.
-
-**Optional**: Consider using LLM tools to 10X your literature review, e.g. instead of focusing on 3 papers, aim for 30 or more
-
-By following these steps, you can 10X the efficiency of your literature review process, gaining more insights while minimizing the time spent on manual reading.
-
-1. **Expand Your Literature Search**  
-   Aim to gather a larger pool of papers. Use academic databases (Google Scholar, arXiv, etc.) to find relevant studies and ensure a broad scope.
-
-2. **Skim the Abstracts**  
-   Read the abstracts of each paper to quickly understand their focus and identify those most relevant to your topic. Prioritize these papers for deeper analysis.
-
-3. **Use LLM Tools for Summarization**  
-   Upload the selected papers to an LLM tool capable of text summarization. Have it condense the main points of each paper into a concise, manageable summary (e.g., condense hundreds of pages into a 10-page summary). Carefully review this summary to absorb the key insights.
-
-4. **Leverage Interactive LLM Tools**  
-   Use tools like NotebookLM or other AI-based text digesters to ask specific, targeted questions about the papers:
-   - Example questions:
-     - "In the papers uploaded, did any of them explore XYZ?"
-     - "Which paper is most closely related to the following project idea: [explain idea]?"
-   These tools will help you quickly extract relevant information without re-reading entire papers.
-
-
-## Additional Ideas for things to include 
-
-- **Audience**: Who is this for? Data professionals, businesses, researchers, or curious readers.
-- **Headline**: A captivating title introducing the data science theme (e.g., "Unlocking Insights Through Data Stories").
-- **Introduction**: A brief, engaging overview of what the website offers (e.g., data-driven stories, insights, or case studies).
-- **Questions You Are Addressing**: What do you hope to learn?
-- **Motivation**: Explain why this topic matters, highlighting the importance of data in solving real-world problems.
-- **Key Topics**: List the main focus areas (e.g., machine learning, data visualization, predictive modeling).
-- **Use Cases/Examples**: A brief teaser of compelling stories or case studies you’ve worked on.
-- **Call to Action**: Invite visitors to explore the content, follow along, or contact you for more information.
-- **Visual/Infographic**: Add a simple graphic or visual element to make the page more dynamic.
