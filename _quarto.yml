@@ -36,6 +36,12 @@ website:
           - text: LLM usage Log
             href: technical-details/llm-usage-log.qmd
 
+# Notebooks render from their stored outputs. Never re-execute on render: the
+# data-collection notebook rebuilds the 300-game sample from a live API and would
+# overwrite raw data that cost $45 of X spend to pair with.
+execute:
+  enabled: false
+
 format:
   html:
     theme: cosmo

@@ -12,3 +12,5 @@ _site/
 .DS_Store
 
 keys.env
+/.quarto/
+**/*.quarto_ipynb
