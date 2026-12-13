@@ -2,6 +2,57 @@
 title: "Landing page"
 ---
 
+##  Fan Sentiment and Market Efficiency in NBA Prediction Markets
+By Tommy Carpinelli
+
+## Overview
+Prediction markets, like Polymarket, are the frontier measure of individuals' outcome expectations. Users can place bets on the outcomes of future events, from political elections to sports games, or even the weather. Social media platforms, such as X, provide a unique opportunity to gauge and measure fans' sentiment. People often express their opinions and support for their team, especially right before a game.
+
+This project aims to explore the relationship between fan sentiment and market efficiency in NBA prediction markets.
+
+## Research Questions
+
+Over the course of this project, I will be examining the following research questions:
+
+1. Are Polymarket NBA moneyline markets well calibrated, and do they exhibit favorite-longshot bias?
+
+2. With the market price controlled for, does pre-game fan sentiment on X have any predictive information about NBA game outcomes?
+
+3. Does the fan-favored team underperform at its price, i.e Does sentiment-driven overpricing exist in NBA prediction markets?
+
+4. Does measured stance add anything beyond raw mention volume?
+
+5. Does stance measured at T-24h predict price movement from T-24h to T-1h?
+
+## Literature Review
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 **Audio instructions:**
 
 If you want, you can listen to the instructions:

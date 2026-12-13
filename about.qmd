@@ -2,3 +2,10 @@
 title: "About Me"
 ---
 
+## Tommy Carpinelli
+
+![](photos/headshot.png){width=25% fig-align="center"}
+
+As of making this project(Fall 2026), I am a senior at Georgetown University, majoring in Economics and minoring in Computer Science. I am also enrolled in the accelerated masters program for Data Science and Analytics at Georgetown. Alongside my academic persuits, I am also a part of the university's Swim and Dive team, where I have been a member for the past 4 years.
+
+![A picture of me diving off the 3m springboard](photos/diving.jpeg)
