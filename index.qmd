@@ -15,14 +15,28 @@ This project aims to explore the relationship between fan sentiment and market e
 Over the course of this project, I will be examining the following research questions:
 
 1. Are Polymarket NBA moneyline markets well calibrated, and do they exhibit favorite-longshot bias?
+   - Price-quintile calibration curve with Wilson intervals, and a Hosmer-Lemeshow test of the whole curve.
 
 2. With the market price controlled for, does pre-game fan sentiment on X have any predictive information about NBA game outcomes?
+   - Weighted logistic and linear probability models with home- and away-team fixed effects and clustered standard errors, compared by likelihood ratio.
 
 3. Does the fan-favored team underperform at its price, i.e Does sentiment-driven overpricing exist in NBA prediction markets?
+   - Sign and stability of the stance coefficient across a specification curve of 1,062 analytic choices, with a permutation test for joint inference.
 
 4. Does measured stance add anything beyond raw mention volume?
-
+   - Cross-validated comparison of a mention-share baseline against classified stance, scored by Brier and log loss.
+   
 5. Does stance measured at T-24h predict price movement from T-24h to T-1h?
+   - Ridge regression and random forest on the change in log-odds price, evaluated by cross-validated R².
+
+## Audience
+This project is going to be most relevant to forecasting and market-efficiency researchers. Prediction markets are relatively new, and they may differ in their behavior from traditional betting systems with bookmakers. This project will provide insight into how sentiment enters into a prediction market, and whether it is predictive of outcomes.
+
+It is also relevant to computational social scientists, or anyone interesting in building a sentiment pipline.  I find in multiple independent ways that stance direction ins't recoverable from text alone, and that a stance prompt given to an LLM is the most effective way to measure stance at scale. This project provides a blueprint for how to do that and can be generalized to other domains.
+
+## Motivation
+The personal motivation for me to research this topic is becasue prediction markets are incredibly practical and useful tools for forecasting. I was interested in how sentiment enters into a prediction market. Sports markets were chosen as a breath of fresh air from the political markets that I have been working with, although the surplus of political tweets given the midterm cycle would make an interesting future application of this project.
+
 
 ## Literature Review
 
