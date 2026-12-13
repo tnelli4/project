@@ -32,7 +32,7 @@ Over the course of this project, I will be examining the following research ques
 ## Audience
 This project is going to be most relevant to forecasting and market-efficiency researchers. Prediction markets are relatively new, and they may differ in their behavior from traditional betting systems with bookmakers. This project will provide insight into how sentiment enters into a prediction market, and whether it is predictive of outcomes.
 
-It is also relevant to computational social scientists, or anyone interesting in building a sentiment pipline.  I find in multiple independent ways that stance direction ins't recoverable from text alone, and that a stance prompt given to an LLM is the most effective way to measure stance at scale. This project provides a blueprint for how to do that and can be generalized to other domains.
+It is also relevant to computational social scientists, or anyone interesting in building a sentiment pipeline.  I find in multiple independent ways that stance direction ins't recoverable from text alone, and that a stance prompt given to an LLM is the most effective way to measure stance at scale. This project provides a blueprint for how to do that and can be generalized to other domains.
 
 ## Motivation
 The personal motivation for me to research this topic is becasue prediction markets are incredibly practical and useful tools for forecasting. I was interested in how sentiment enters into a prediction market. Sports markets were chosen as a breath of fresh air from the political markets that I have been working with, although the surplus of political tweets given the midterm cycle would make an interesting future application of this project.
