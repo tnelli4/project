@@ -1,0 +1,134 @@
+"""Standalone figures for the non-technical report.
+
+The technical pages render their own figures inside the notebooks. The report needs
+simpler versions with plain-language labels, so they are built here and written to
+report/figures/. Run from the repo root.
+"""
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from statsmodels.stats.proportion import proportion_confint
+
+PROC = Path("data/processed-data")
+OUT = Path("report/figures")
+OUT.mkdir(parents=True, exist_ok=True)
+
+SURFACE, INK, MUTED = "#fcfcfb", "#0b0b0b", "#52514e"
+ACCENT, FAINT = "#2a78d6", "#e8e8e4"
+SECOND = "#eb6834"
+
+
+def calibration():
+    g = pd.read_csv(PROC / "games_clean.csv")
+    g = g[g["eligible"] & g["p_home_24h"].notna()].copy()
+    g["bin"] = pd.qcut(g["p_home_24h"], 5)
+
+    rows = []
+    for b, s in g.groupby("bin", observed=True):
+        k, n = int(s["home_win"].sum()), len(s)
+        lo, hi = proportion_confint(k, n, method="wilson")
+        rows.append(dict(pred=s["p_home_24h"].mean(), actual=k / n, lo=lo, hi=hi, n=n))
+    cal = pd.DataFrame(rows)
+
+    fig, ax = plt.subplots(figsize=(7.2, 5.2), facecolor=SURFACE)
+    ax.plot([0, 1], [0, 1], color=MUTED, lw=1.2, ls="--", zorder=1)
+    ax.vlines(cal["pred"], cal["lo"], cal["hi"], color=ACCENT, lw=2.5, zorder=2)
+    ax.plot(cal["pred"], cal["actual"], "o", ms=11, color=ACCENT,
+            mec=SURFACE, mew=2.5, zorder=3)
+
+    for _, r in cal.iterrows():
+        ax.text(r["pred"], r["hi"] + 0.035, f"{int(r['n'])} games", ha="center",
+                fontsize=8.5, color=MUTED)
+
+    ax.set_xlim(0.12, 0.95)
+    ax.set_ylim(0.08, 0.95)
+    ax.set_xticks(np.arange(0.2, 0.95, 0.1))
+    ax.set_yticks(np.arange(0.2, 0.95, 0.1))
+    ax.set_xticklabels([f"{int(v*100)}%" for v in np.arange(0.2, 0.95, 0.1)])
+    ax.set_yticklabels([f"{int(v*100)}%" for v in np.arange(0.2, 0.95, 0.1)])
+    ax.set_xlabel("what the market said the home team's chances were",
+                  fontsize=10, color=MUTED)
+    ax.set_ylabel("how often the home team actually won", fontsize=10, color=MUTED)
+    ax.set_facecolor(SURFACE)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.tick_params(length=0, colors=MUTED, labelsize=9)
+    ax.grid(True, color=FAINT, lw=0.8)
+    ax.set_axisbelow(True)
+
+    fig.suptitle("The market was right about as often as it claimed to be",
+                 fontsize=13, color=INK, x=0.02, ha="left", y=0.99)
+    fig.text(0.02, 1 - 0.36 / fig.get_figheight(),
+             "Games grouped into five bands by price. The dashed line is where a perfect "
+             "market would sit; bars show the range each result could reasonably land in.",
+             fontsize=9, color=MUTED, ha="left", va="top")
+    fig.savefig(OUT / "calibration.png", dpi=150, bbox_inches="tight",
+                facecolor=SURFACE)
+    print(f"wrote {OUT/'calibration.png'}")
+    print(cal.round(3).to_string(index=False))
+
+
+def crowd_vs_market():
+    """Finding 2: the crowd tracks the market, so of course it tracks outcomes."""
+    g = pd.read_csv(PROC / "games_clean.csv")
+    g = g[g["eligible"] & g["p_home_24h"].notna()].copy()
+    bands = ["all away", "lean away", "split", "lean home", "all home"]
+    g["band"] = pd.cut(g["stance_skew"], [-1.01, -0.5, -0.15, 0.15, 0.5, 1.01],
+                       labels=bands)
+    t = (g.groupby("band", observed=True)
+           .agg(n=("home_win", "size"), won=("home_win", "mean"),
+                price=("p_home_24h", "mean")))
+
+    x = np.arange(len(t))
+    fig, ax = plt.subplots(figsize=(7.6, 4.6), facecolor=SURFACE)
+    ax.plot(x, t["price"], "s--", color=SECOND, lw=2, ms=8, mec=SURFACE, mew=1.5,
+            label="what the market said beforehand")
+    ax.plot(x, t["won"], "o-", color=ACCENT, lw=2.5, ms=10, mec=SURFACE, mew=2,
+            label="how often the home team won")
+
+    # Only the end points are labelled; the lines converge on the left and inline
+    # labels collide there.
+    ax.text(x[-1] + 0.08, t["won"].iloc[-1], f"{t['won'].iloc[-1]:.0%}",
+            va="center", fontsize=9.5, color=ACCENT)
+    ax.text(x[-1] + 0.08, t["price"].iloc[-1], f"{t['price'].iloc[-1]:.0%}",
+            va="center", fontsize=9.5, color=SECOND)
+    ax.text(x[0] - 0.08, t["won"].iloc[0], f"{t['won'].iloc[0]:.0%}",
+            va="center", ha="right", fontsize=9.5, color=ACCENT)
+
+    ax.set_xlim(-0.55, len(x) - 0.3)
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"{b}\n({n} games)" for b, n in zip(bands, t["n"])],
+                       fontsize=9, color=MUTED)
+    ax.set_ylim(0.30, 0.88)
+    ax.set_yticks(np.arange(0.4, 0.85, 0.1))
+    ax.set_yticklabels([f"{int(v*100)}%" for v in np.arange(0.4, 0.85, 0.1)])
+    ax.set_xlabel("which way the crowd leaned on X", fontsize=10, color=MUTED)
+    ax.legend(frameon=False, fontsize=9, labelcolor=MUTED, loc="upper left")
+
+    ax.set_facecolor(SURFACE)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.tick_params(length=0, colors=MUTED, labelsize=9)
+    ax.grid(True, axis="y", color=FAINT, lw=0.8)
+    ax.grid(False, axis="x")
+    ax.set_axisbelow(True)
+
+    fig.suptitle("The crowd and the market lean the same way",
+                 fontsize=13, color=INK, x=0.02, ha="left", y=0.99)
+    fig.text(0.02, 1 - 0.36 / fig.get_figheight(),
+             "Games where fans backed the home team were also games the market "
+             "already favoured it.",
+             fontsize=9, color=MUTED, ha="left", va="top")
+    fig.savefig(OUT / "crowd_vs_market.png", dpi=150, bbox_inches="tight",
+                facecolor=SURFACE)
+    print(f"wrote {OUT/'crowd_vs_market.png'}")
+    print(t.round(3).to_string())
+
+
+if __name__ == "__main__":
+    calibration()
+    crowd_vs_market()
