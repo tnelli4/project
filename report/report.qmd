@@ -49,7 +49,7 @@ Fan sentiment leaned toward whichever team the market favored. The relation was 
 
 ## Finding 3: Outcome against my expectations
 
-After controlling for the price, fan-favored teams did slightly better than their price implied. The fan-favored teams performed roughly 13 percentage points of win probability between a game where the crowd was split and one where it was entirely behind the home team. This subverts my expectations from the original hypothesis; I expected overpricing and underperformance. The effect is small and sensitive to reasonable analysis choices. Under the approach settled on before running the experiment, the result was too uncertain to be called real. I ran all 1,062 reasonable combinations of choices made during the research. Every one came out positive. The median test had a p = 0.018, which is statistically significant at the 5% level. Although, the pre-committed specification is p = 0.062, which doesn't clear 5%. The effect was concentrated in the games with the least amount of posts, while being weak in the games with the most amount of posts. A real signal would have functioned the opposite. This is suggestive evidence of an effect rather than established proof.
+After controlling for the price, fan-favored teams did slightly better than their price implied. The fan-favored teams performed roughly 13 percentage points of win probability better between a game where the crowd was split and one where it was entirely behind the home team. This subverts my expectations from the original hypothesis; I expected overpricing and underperformance. The effect is small and sensitive to reasonable analysis choices. Under the approach settled on before running the experiment, the result was too uncertain to be called real. I ran all 1,062 reasonable combinations of choices made during the research. Every one came out positive. The median test had a p = 0.018, which is statistically significant at the 5% level. Although, the pre-committed specification is p = 0.062, which doesn't clear 5%. The effect was concentrated in the games with the least amount of posts, while being weak in the games with the most amount of posts. A real signal would have functioned the opposite. This is suggestive evidence of an effect rather than established proof.
 
 ![Split by how many posts each game attracted, the effect shrinks from 23 percentage
 points to 4, and the bars for the two right-hand groups cross zero. A noisier
@@ -60,7 +60,7 @@ reason for caution rather than confidence.](figures/effect_by_posts.png){width=9
 
 ## Finding 4: You can't trade on it
 
-The application of this research would be to test the stance feature alongside prediction market price in a forecast of game outcome. When making these forecasting models, every one built, including ones with fan sentiment, performed about the same as using the market price. Models that used post volume instead of direction were the worst of the forecasts made. The statistical signal of the stance was extremely weak, and this comes through in the applied forecasts using it. Fitting a model on the price alone didn't improve on simply using the price, which is what you'd expect when the price is already accurate, as determined in finding 1.
+The application of this research would be to test the stance feature alongside prediction market price in a forecast of game outcome. When making these forecasting models, every one built, including ones with fan sentiment, performed about the same as using the market price. Models that used post volume instead of direction were the worst of the forecasts made. The statistical signal of the stance was extremely weak, and this comes through in the applied forecasts using it. Recalibrating a model on the price alone didn't beat the raw price, which is what you'd expect when the price is already accurate, as determined in finding 1.
 
 ![Every model was scored on how far its forecasts landed from what actually happened,
 using games it had never seen. The market price on its own scores 0.217; the best model
@@ -94,12 +94,13 @@ For forecasters these prices are trustworthy. I can personally attest to an exte
 
 
 ## Limitations
+The largest limitation of this project is the quantity of data. 256 games surviving into the analysis is not enough to establish a 13-point effect. With the effect dwindling the more data there is on a game, to be certain of an effect, hundreds more games across multiple seasons is needed.
 
-The games are not a perfect random sample of the league. I chose to only sample markets with more than $100,000 in volume. The games that drop out of the sentiment are not random either. Most of them are matchups where neither team's name is distinctive enough for the query to return much.
+The games are not a perfect random sample of the league. I chose to only sample markets with more than $100,000 in volume. The games that drop out of the sentiment measure are not random either. Most of them are matchups where neither team's name is distinctive enough for the query to return much.
 
 I cannot say whether the people rooting are the people betting because the fans on X may not go onto Polymarket and put money on the events.
 
-The sentiment measure is also noisy in a way that hurts the effect rather than working for it. There was about a 9% attenuation since splitting each game's posts in half and correlating the two halves gave a reliability of 0.91. X's search returns newest-first, so the games that hit the 50-post ceiling have their windows shortened toward tipoff. This leads into the data problem. 256 games surviving into the analysis is not enough to establish a 13-point effect as well.
+The sentiment measure is also noisy in a way that hurts the effect rather than working for it. There was about a 9% attenuation since splitting each game's posts in half and correlating the two halves gave a reliability of 0.91. X's search returns newest-first, so the games that hit the 50-post ceiling have their windows shortened toward tipoff. 
 
 ## Future work
 
