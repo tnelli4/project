@@ -40,3 +40,12 @@ Fan sentiment leaned toward whichever team the market favored. The relation was 
 ## Finding 3: Outcome against my expectations
 
 After controlling for the price, fan-favored teams did slightly better than their price implied. The fan-favored teams performed roughly 13 percentage points of win probability between a game where the crowd was split and one where it was entirely behind the home team. This subverts my expectations from the original hypothesis; I expected overpricing and underperformance. The effect is small and sensitive to reasonable analysis choices. Under the approach settled on before running the experiment, the result was too uncertain to be called real. Multiple variations to the experiment were tested. The direction of effect was always positive, although few were conclusive. The effect was concentrated in the games with the least amount of posts, and was very weak in the games with the most posts. A real signal would have behaved the opposite. This outcome is suggestive evidence of an effect rather than established proof.
+
+![Split by how many posts each game attracted, the effect shrinks from 23 percentage
+points to 4, and the bars for the two right-hand groups cross zero. A noisier
+measurement should make a real effect harder to see, not easier, so this pattern is a
+reason for caution rather than confidence.](figures/effect_by_posts.png){width=90% fig-align="center"}
+
+## Finding 4: You can't trade on it
+
+The application of this research would to test the stance feature alongside prediction market price in a forecast of game outcome. When making these forecasting models, every one built, including ones with fan sentiment, performed about the same as using the market price. Models that used post volume instead of direction were the worst of the forecasts made. The statistical signal of the stance was extremely weak, and this comes through in the applied forecasts using it. Fitting a model on the price alone didn't improve on simply using the price, which is what you'd expect when the price is already accurate, as determined in finding 1.

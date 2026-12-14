@@ -11,6 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import statsmodels.formula.api as smf
 from statsmodels.stats.proportion import proportion_confint
 
 PROC = Path("data/processed-data")
@@ -129,6 +130,55 @@ def crowd_vs_market():
     print(t.round(3).to_string())
 
 
+def effect_by_posts():
+    """Finding 3: the effect is largest where the measure is least reliable."""
+    g = pd.read_csv(PROC / "games_clean.csv")
+    e = g[g["eligible"] & g["p_home_24h"].notna()].copy()
+    e["t"] = pd.qcut(e["n_stance"], 3, labels=["fewest posts", "middle", "most posts"])
+
+    rows = []
+    for lab, d in e.groupby("t", observed=True):
+        m = smf.ols("home_win ~ logit_p_home_24h + stance_skew", data=d).fit(
+            cov_type="cluster", cov_kwds={"groups": d["home"].values})
+        lo, hi = m.conf_int().loc["stance_skew"]
+        rows.append(dict(
+            lab=f"{lab}\n({int(d.n_stance.min())}-{int(d.n_stance.max())} posts, {len(d)} games)",
+            est=m.params["stance_skew"] * 100, lo=lo * 100, hi=hi * 100))
+    t = pd.DataFrame(rows)
+
+    fig, ax = plt.subplots(figsize=(7.4, 4.3), facecolor=SURFACE)
+    ax.axhline(0, color=INK, lw=1)
+    ax.vlines(range(3), t["lo"], t["hi"], color=ACCENT, lw=2.5)
+    ax.plot(range(3), t["est"], "o", ms=12, color=ACCENT, mec=SURFACE, mew=2.5)
+    for i, v in enumerate(t["est"]):
+        ax.text(i, t["hi"][i] + 1.2, f"{v:+.0f} pts", ha="center", fontsize=10, color=ACCENT)
+
+    ax.set_xticks(range(3))
+    ax.set_xticklabels(t["lab"], fontsize=9, color=MUTED)
+    ax.set_ylabel("extra win chance for the crowd favourite\n(percentage points)",
+                  fontsize=9.5, color=MUTED)
+    ax.set_ylim(-16, 42)
+    ax.set_facecolor(SURFACE)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.tick_params(length=0, colors=MUTED, labelsize=9)
+    ax.grid(True, axis="y", color=FAINT, lw=0.8)
+    ax.grid(False, axis="x")
+    ax.set_axisbelow(True)
+
+    fig.suptitle("The effect fades where the measurement is best",
+                 fontsize=13, color=INK, x=0.02, ha="left", y=0.99)
+    fig.text(0.02, 1 - 0.36 / fig.get_figheight(),
+             "Games split into three groups by how many posts they attracted. "
+             "A real signal should get stronger, not weaker.",
+             fontsize=9, color=MUTED, va="top")
+    fig.savefig(OUT / "effect_by_posts.png", dpi=150, bbox_inches="tight",
+                facecolor=SURFACE)
+    print(f"wrote {OUT/'effect_by_posts.png'}")
+    print(t.round(1).to_string(index=False))
+
+
 if __name__ == "__main__":
     calibration()
     crowd_vs_market()
+    effect_by_posts()
