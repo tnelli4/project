@@ -2,8 +2,6 @@
 title: "LLM usage log"
 ---
 
-This page can serve as a "catch-all" for LLM use cases that don’t involve content creation, such as reformatting your own ideas, commenting code that you wrote, or proofreading text, PDF summarization.
-
 LLM tools were used in the following way for the tasks below
 
 ## Labeling data
