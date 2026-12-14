@@ -48,11 +48,11 @@ fi
 
 
 
-# PUSH WEBSITE TO GU DOMAINS 
-# printf 'Would you like to push to GU domains? (y/n)? '
-# read answer
-# if [ "$answer" != "${answer#[Yy]}" ] ;then 
-#     rsync -alvr --delete _site/* jfhgeorg@gtown.reclaimhosting.com:/home/jfhgeorg/public_html/dsan-5000/
-# else
-#     echo NOT PUSHING TO GU DOMAINS!
-# fi
+# PUSH WEBSITE TO GU DOMAINS
+printf 'Would you like to push to GU domains? (y/n)? '
+read answer
+if [ "$answer" != "${answer#[Yy]}" ] ;then
+    rsync -alvr --delete _site/* tcarp@gtown.reclaimhosting.com:/home/tcarp/public_html/dsan-5000-finalproj/
+else
+    echo NOT PUSHING TO GU DOMAINS!
+fi
