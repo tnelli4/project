@@ -13,9 +13,25 @@ Sports are one of America's most watched and discussed topics. The NBA is one of
 
 Prediction markets can be viewed as the culmination of information [@wolfers2004prediction]. People will place bets on the outcome of a game based on their knowledge, analysis, and intuition. For example, a bet could be placed because someone knows that a key player is injured. It is important to note that not all trades/bets are informed. Some people placing money on the games moneyline are just fans. It would be conventional logic to assume that fans overrate their team [@simmons2012optimism], so the fan-favorite teams get overpriced, therefore the events true outcome should happen less than the price indicates. This idea appears in one study, where in 33,000 NBA games, bookmakers already profit from exactly this, by shifting the price against popular teams [@feddersen2018sentiment; @levitt2004gambling]. I expected prediction markets to show the same thing.
 
-I wanted to test this idea of fan sentiments' relation to the bookmakers' line, but using a prediction market's price instead. First, I collected NBA Polymarket data. 300 NBA games (not all usable) across a full season, prices recorded 24 hours, 12 hours, and 1 hour before tipoff. To gauge sentiment, I collected 9,072 posts from X in the 24 hours before each game, from 6,432 different people ($45.36 of data). Each post was then read by an AI model with a specific prompt to sort each post into rooting for the home team, the away team, just information, or neither. To test the AI labeling, I hand-labeled 200 X posts myself, using half the posts to refine the prompt and kept the other half hidden to test it. Then each game got a ratio of how lopsided the crowd support was.
+I wanted to test this idea of fan sentiments' relation to the bookmakers' line, but using a prediction market's price instead. 
 
-Below are examples of posts the night of a Lakers game against the Magic. The LLM sees every post with the matchup line first, so it knows which team was at home.
+## Data and methods
+
+### Data sources
+Two data sources were necessary for this project. Which games existed, moneyline price, trading volume, and who won were all sourced from Polymarket for free. The social media platform X was used to get the posts from individual fans.
+
+Using two platforms was by design, instead of just using Polymarket's comment section under every market. This was because the people commenting there are typically the same people setting the price. Measuring sentiment on X and calibration on Polymarket kept the crowds being measured and tested separate. As seen in the data collection technical branch, Polymarket had to be collected first. The X query needs tip-off time to begin its 24 hour window, which came from the Polymarket data.
+
+### Building the sample
+
+Polymarket had 1,450 closed NBA game markets. Of those, 1,431 were settled and had the price tokens needed to get the 3 time stamped price history. I set a trading volume floor of $100,000 which dwindled the final number of usable markets to 1,266. Below $100k, price moves too much on single bets for the analysis to be reasonable. Due to the cost of X's data, I sampled 300 games, 299 returned complete price data. Due to a floor of sentiment X posts per game, 256 games survive into the analysis.
+
+The sample is across the whole season instead of just using the most recent games. The analysis uses team fixed effects, which compare each team against itself, in order to gauge what higher than usual support looks like. If every game came from one time period in the season, those effects could absorb whatever was happening during that stretch.
+
+The home team is the second abbreviation in each market's slug, the home teams win roughly 54% of the observed games. This is a data quality check, and matches the NBA home advantage. Reading it backwards could have flipped the sign of the main result without flagging an error.
+
+### Measuring fan sentiment
+From X, I downloaded 9,072 posts from 6,432 separate accounts, pulled in the 24 hours before each game. This cost me $45.36. Each post was then read by Haiku, with a specific prompt, and labeled if it was rooting for the home team, away team, carried just general information, or neither. Once all the data was labeled, each game was collapsed into a ratio of how lopsided the support was.
 
 **Matchup: Magic at Lakers (HOME = Lakers, AWAY = Magic)**
 
@@ -27,6 +43,15 @@ Below are examples of posts the night of a Lakers game against the Magic. The LL
 | **\@BetsByItachi \@HiddenNBA** Celtics might sweep the lakers. | neither |
 
 Even though each post mentioned the Lakers, they each got a different label. The model was able to pick apart when somebody was rooting for a team, rooting for their opponent, citing information about the game, or even if the posts were referencing a game on a different day with a shared team.
+
+Games with minimal posts give a noisy ratio. I set the floor of three posts that took a side and weighted every game by how many it had. Increasing the floor to say twenty posts would have decreased the sample by half, so for the sake of having enough data to run the analysis, I kept it at 3.
+
+Account handles, or \@'s were kept as words instead of being dropped. Removing \@lakers would have made it impossible to classify in a message like "lets go \@lakers!", and have had 756 posts dropped.
+
+### The analysis specification
+The main test is whether the crowd's lean says anything about who won that the event price already doesn't say. I predict the home team's win from the market price and the stance ratio together, so stance only gets credit for what the price leaves unexplained.
+
+Games with more stance posts count for more, since their ratio is more adequately measured. Every team gets its own adjustment, both as the home side and away. A team that is good therefore does not get mistaken for a team that the crowd disproportionately likes. The model also accounts for how much of the 24 hour window the posts cover, whether the game hits X's post ceiling, how ambiguous the team names were, and the dollar-volume of the market.
 
 *How the sample and prices were built: [Data collection](../technical-details/data-collection/main.ipynb#step-1---build-the-game-universe-from-polymarket). How posts became one number per game: [Data cleaning, Part 2](../technical-details/data-cleaning/main.ipynb#part-2---collapsing-posts-into-one-number-per-game).*
 
@@ -49,7 +74,7 @@ Fan sentiment leaned toward whichever team the market favored. The relation was 
 
 ## Finding 3: Outcome against my expectations
 
-After controlling for the price, fan-favored teams did slightly better than their price implied. The fan-favored teams performed roughly 13 percentage points of win probability better between a game where the crowd was split and one where it was entirely behind the home team. This subverts my expectations from the original hypothesis; I expected overpricing and underperformance. The effect is small and sensitive to reasonable analysis choices. Under the approach settled on before running the experiment, the result was too uncertain to be called real. I ran all 1,062 reasonable combinations of choices made during the research [@simonsohn2020specification]. Every one came out positive. The joint inference test had a p = 0.018, which is statistically significant at the 5% level. Although, the pre-committed specification is p = 0.062, which doesn't clear 5%. The effect was concentrated in the games with the least amount of posts, while being weak in the games with the most amount of posts. A real signal would have functioned the opposite. This is suggestive evidence of an effect rather than established proof.
+After controlling for the price, fan-favored teams did slightly better than their price implied. The fan-favored teams performed roughly 13 percentage points of win probability better between a game where the crowd was split and one where it was entirely behind the home team. This subverts my expectations from the original hypothesis; I expected overpricing and underperformance. The effect is small and sensitive to reasonable analysis choices. Under the approach settled on before running the experiment, the result was too uncertain to be called real. I ran all 1,062 reasonable combinations of choices made during the research [@simonsohn2020specification]. Every one came out positive. The joint inference test had a p = 0.018, which is statistically significant at the 5% level. Although, the pre-committed specification is p = 0.085, which doesn't clear 5%. The effect was concentrated in the games with the least amount of posts, while being weak in the games with the most amount of posts. A real signal would have functioned the opposite. This is suggestive evidence of an effect rather than established proof.
 
 ![Split by how many posts each game attracted, the effect shrinks from 23 percentage
 points to 4, and the bars for the two right-hand groups cross zero. A noisier
@@ -108,7 +133,7 @@ What would help settle this question is more data. I need more games, posts, and
 
 ## Conclusion
 
-Puttinng together the research done for this project, it was clear that the market held up and my hypothesis did not. Polymarket's NBA event markets were as accurate as they claimed to be. I also found no sign that fan-favorite teams were overpriced. Instead, I found that the teams the crowd backed won slightly more than the price implied, not less. This was a very small effect, and the result was not strong enough to lean on. It fell short on the method I committed to before running anything, and was the weakest in the games where the sentiment measure was most reliable. Every version of the analysis pointed in the direction of the effect being positive, but most of them could not rule out no effect at all.
+Putting together the research done for this project, it was clear that the market held up and my hypothesis did not. Polymarket's NBA event markets were as accurate as they claimed to be. I also found no sign that fan-favorite teams were overpriced. Instead, I found that the teams the crowd backed won slightly more than the price implied, not less. This was a very small effect, and the result was not strong enough to lean on. It fell short on the method I committed to before running anything, and was the weakest in the games where the sentiment measure was most reliable. Every version of the analysis pointed in the direction of the effect being positive, but most of them could not rule out no effect at all.
 
 ## References
 
