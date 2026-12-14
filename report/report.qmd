@@ -5,15 +5,15 @@ author: "Tommy Carpinelli"
 date: 12/14/2026
 ---
 
+## Abstract
 
+Bookmakers are known to profit by shading their prices against popular teams, on the assumption that fans overrate the team they root for. I tested whether the same thing happens in a prediction market, where the price is set by traders rather than by a bookmaker. I analyzed 256 NBA games from Polymarket alongside 9,072 posts from X in the 24 hours before each game, labeling which side each post was rooting for with an LLM prompt scored against 100 hand-labeled posts I held back. The market held up and my hypothesis did not. Polymarket's NBA event markets were well calibrated, with no tilt toward favorites or longshots. Fan-favored teams did slightly better than their price implied, not worse, which subverts the original hypothesis. That effect was small, did not clear the specification I committed to before running anything, and was weakest in the games where the sentiment measure was most reliable. No forecast built on it beat the raw market price. Measuring which side a post takes also turned out to need a model that reads context, since word-frequency methods quietly fail on direction.
 
 ## Introduction
 
 Sports are one of America's most watched and discussed topics. The NBA is one of the most popular sports leagues in the world, attracting millions of viewers and generating billions in revenue. The chatter before the game is a part of the experience. It used to be through the newspaper or morning radio shows; now it's primarily through social media. A growing part of the modern sports experience has been through online sports betting, specifically prediction markets. While thousands of people are posting about a game on social media, a growing share is also putting their money where their mouth is, betting on the outcome of the game. Do the posts of fans on social media have any predictive information about the outcome of the game? And if so, is that information reflected in the price of the prediction market? This project aims to analyze the relationship between fan sentiment and market efficiency in NBA prediction markets.
 
-Prediction markets can be viewed as the culmination of information [@wolfers2004prediction]. People will place bets on the outcome of a game based on their knowledge, analysis, and intuition. For example, a bet could be placed because someone knows that a key player is injured. It is important to note that not all trades/bets are informed. Some people placing money on the games moneyline are just fans. It would be conventional logic to assume that fans overrate their team [@simmons2012optimism], so the fan-favorite teams get overpriced, therefore the events true outcome should happen less than the price indicates. This idea appears in one study, where in 33,000 NBA games, bookmakers already profit from exactly this, by shifting the price against popular teams [@feddersen2018sentiment; @levitt2004gambling]. I expected prediction markets to show the same thing.
-
-I wanted to test this idea of fan sentiments' relation to the bookmakers' line, but using a prediction market's price instead. 
+People will place bets on the outcome of a game based on their knowledge, analysis, and intuition [@wolfers2004prediction]. For example, a bet could be placed because someone knows that a key player is injured. It is important to note that not all trades/bets are informed. Some people placing money on the games moneyline are just fans. It would be conventional logic to assume that fans overrate their team [@simmons2012optimism], so the fan-favorite teams get overpriced, therefore the events true outcome should happen less than the price indicates. This idea appears in one study, where in 33,000 NBA games, bookmakers already profit from exactly this, by shifting the price against popular teams [@feddersen2018sentiment; @levitt2004gambling]. I expected prediction markets to show the same thing.
 
 ## Data and methods
 
@@ -24,14 +24,14 @@ Using two platforms was by design, instead of just using Polymarket's comment se
 
 ### Building the sample
 
-Polymarket had 1,450 closed NBA game markets. Of those, 1,431 were settled and had the price tokens needed to get the 3 time stamped price history. I set a trading volume floor of $100,000 which dwindled the final number of usable markets to 1,266. Below $100k, price moves too much on single bets for the analysis to be reasonable. Due to the cost of X's data, I sampled 300 games, 299 returned complete price data. Due to a floor of sentiment X posts per game, 256 games survive into the analysis.
+Polymarket had 1,450 closed NBA game markets. Of those, 1,431 were settled and had the price tokens needed to get the 3 time stamped price historys of 24h, 12h, and 1 hour out from tipoff. I set a trading volume floor of $100,000 which dwindled the final number of usable markets to 1,266. Below $100k, price moves too much on single bets for the analysis to be reasonable. Due to the cost of X's data, I sampled 300 games, 299 returned complete price data. Due to a floor of sentiment X posts per game, 256 games survive into the analysis.
 
 The sample is across the whole season instead of just using the most recent games. The analysis uses team fixed effects, which compare each team against itself, in order to gauge what higher than usual support looks like. If every game came from one time period in the season, those effects could absorb whatever was happening during that stretch.
 
 The home team is the second abbreviation in each market's slug, the home teams win roughly 54% of the observed games. This is a data quality check, and matches the NBA home advantage. Reading it backwards could have flipped the sign of the main result without flagging an error.
 
 ### Measuring fan sentiment
-From X, I downloaded 9,072 posts from 6,432 separate accounts, pulled in the 24 hours before each game. This cost me $45.36. Each post was then read by Haiku, with a specific prompt, and labeled if it was rooting for the home team, away team, carried just general information, or neither. Once all the data was labeled, each game was collapsed into a ratio of how lopsided the support was.
+From X, I downloaded 9,072 posts from 6,432 separate accounts, pulled in the 24 hours before each game. This cost me $45.36. Each post was then read by Haiku, with a specific prompt, and labeled if it was rooting for the home team, away team, carried just general information, or neither. To build and check that prompt I hand-labeled 200 posts myself, using 100 of them to refine the wording and holding the other 100 back to score it. Once all the data was labeled, each game was collapsed into a ratio of how lopsided the support was.
 
 **Matchup: Magic at Lakers (HOME = Lakers, AWAY = Magic)**
 
@@ -99,7 +99,7 @@ volume without sentiment was worse than the market, and worse than every other m
 
 The most important part of this project, and the one that took the most amount of time, was measuring the fan sentiment. It also turned out to be a good finding on its own right. The cheapest and most obvious result was to count words. This ignores that posts backing the home team will be using different language from posts backing the visitors [@mohammad2016semeval]. The sentiment labels came from a written prompt on Anthropic's Haiku LLM, alongside each post and its matchup [@gilardi2023chatgpt]. On the hundred posts I kept hidden, it got 80% of the four-way labels right. Most importantly, it got 44 out of 45 correct in the set that took a side. Game-level sentiment measure only ever uses which side a post favored, not whether a post is information or neither.
 
-I also tested the cheaper alternative. A word-counting classifier, trained on the same labels, only got the sentiment direction right 17 out of 45 times. When I replaced team names with markers for home and away, so the model could not be tripped up by not knowing which side was which, it improved to 24 out of 45, virtually a coin flip.
+I also tested the cheaper alternative. A word-counting classifier, trained on the same labels, only got the sentiment direction right 17 out of 45 times. When I replaced team names with markers for home and away, so the model could not be tripped up by not knowing which side was which, it improved to 24 out of 45, virtually a coin flip. I also grouped the posts by meaning alone, using embeddings and clustering with no labels. The clusters did line up with which team a postwas about, and not at all with which side it was on.
 
 
 ![The 100 posts I held back, with my labels down the side and the prompt's across the
