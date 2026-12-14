@@ -41,7 +41,7 @@ A market is well calibrated when teams with about 70% chances of winning win abo
 
 ## Finding 2: Fans and the market mostly agree
 
-Fan sentiment leaned toward whichever team the market favored. The relation was clear, albeit not perfect. Teams the crowd supported on X  won more often since the home team won 40% of the time when fans were against it, and 74% when fans leaned toward it. This does not prove anything since fans agree with the price, and the price predicts outcomes, so fan sentiment looks predictive in this format. The real test is what's left after controlling for and removing the effect of the price.
+Fan sentiment leaned toward whichever team the market favored. The relation was clear, albeit not perfect. Teams the crowd supported on X won more often since the home team won 40% of the time when fans were against it, and 74% when fans leaned toward it. This does not prove anything since fans agree with the price, and the price predicts outcomes, so fan sentiment looks predictive in this format. The real test is what's left after controlling for and removing the effect of the price.
 
 ![Teams the crowd backed won more often, but those were also the games the market already liked. The orange line is the reason the blue line alone proves nothing.](figures/crowd_vs_market.png){width=90% fig-align="center"}
 
@@ -49,7 +49,7 @@ Fan sentiment leaned toward whichever team the market favored. The relation was 
 
 ## Finding 3: Outcome against my expectations
 
-After controlling for the price, fan-favored teams did slightly better than their price implied. The fan-favored teams performed roughly 13 percentage points of win probability between a game where the crowd was split and one where it was entirely behind the home team. This subverts my expectations from the original hypothesis; I expected overpricing and underperformance. The effect is small and sensitive to reasonable analysis choices. Under the approach settled on before running the experiment, the result was too uncertain to be called real. Multiple variations to the experiment were tested. The direction of effect was always positive, although few were conclusive. The effect was concentrated in the games with the least amount of posts, and was very weak in the games with the most posts. A real signal would have behaved the opposite. This outcome is suggestive evidence of an effect rather than established proof.
+After controlling for the price, fan-favored teams did slightly better than their price implied. The fan-favored teams performed roughly 13 percentage points of win probability between a game where the crowd was split and one where it was entirely behind the home team. This subverts my expectations from the original hypothesis; I expected overpricing and underperformance. The effect is small and sensitive to reasonable analysis choices. Under the approach settled on before running the experiment, the result was too uncertain to be called real. I ran all 1,062 reasonable combinations of choices made during the research. Every one came out positive. The median test had a p = 0.018, which is statistically significant at the 5% level. Although, the pre-committed specification is p = 0.062, which doesn't clear 5%. The effect was concentrated in the games with the least amount of posts, while being weak in the games with the most amount of posts. A real signal would have functioned the opposite. This is suggestive evidence of an effect rather than established proof.
 
 ![Split by how many posts each game attracted, the effect shrinks from 23 percentage
 points to 4, and the bars for the two right-hand groups cross zero. A noisier
@@ -91,8 +91,20 @@ For forecasters these prices are trustworthy. I can personally attest to an exte
 
 *Stance was also tested against price movement from T-24h to T-1h: [Supervised learning, Target 3](../technical-details/supervised-learning/main.ipynb#target-3---price-movement-regression)*
 
+
+
+## Limitations
+
+The games are not a perfect random sample of the league. I chose to only sample markets with more than $100,000 in volume. The games that drop out of the sentiment are not random either. Most of them are matchups where neither team's name is distinctive enough for the query to return much.
+
+I cannot say whether the people rooting are the people betting because the fans on X may not go onto Polymarket and put money on the events.
+
+The sentiment measure is also noisy in a way that hurts the effect rather than working for it. There was about a 9% attenuation since splitting each game's posts in half and correlating the two halves gave a reliability of 0.91. X's search returns newest-first, so the games that hit the 50-post ceiling have their windows shortened toward tipoff. This leads into the data problem. 256 games surviving into the analysis is not enough to establish a 13-point effect as well.
+
+## Future work
+
+What would help settle this question is more data. I need more games, posts, and likely more than one season. That would cost me hundreds of dollars of X access and LLM tokens. This project was largely a problem of scale. I also think social media sentiment analysis would be really interesting to look at over an election cycle, and to see if it has any merits in a US House or Senate forecast.
+
 ## Conclusion
 
 Compiling the research done for this project, it was clear that the market held up and my hypothesis did not. Polymarket's NBA event markets were as accurate as they claimed to be. I also found no sign that fan-favorite teams were overpriced. Instead, I found that the teams the crowd backed won slightly more than the price implied, not less. This was a very small effect, and the result was not strong enough to lean on. It fell short on the method I committed to before running anything, and was the weakest in the games where the sentiment measure was most reliable. Every version of the analysis pointed in the direction of the effect being positive, but most of them could not rule out no effect at all.
-
-What would be able to settle the question is more data. I needed more games, with more posts, likely over more years. This would take hundreds of dollars in X data to pull and LLM tokens to label. This is a problem of scale rather than design, and is clearly the next step for this project. Fan sentiment can be measured at scale, it appears to carry little information about who wins, and it is not nearly enough to beat a market that is well calibrated.
