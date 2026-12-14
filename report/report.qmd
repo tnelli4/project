@@ -56,9 +56,25 @@ that used fan sentiment scores 0.216, a gap far too small to be meaningful. Usin
 volume without sentiment was worse than the market, and worse than every other model.
 ](figures/forecast_scores.png){width=95% fig-align="center"}
 
+## How hard was it to measure what fans were saying?
+
+The most important part of this project, and the one that took the most amount of time, was measuring the fan sentiment. It also turned out to be a good finding on its own right. The cheapest and most obvious result was to count words. This ignores that posts backing the home to will be using different language from posts backing the visitors. The sentiment labels came from a written prompt on a Anthropic's Haiku LLM, alongside each post and its matchup. On the hundred posts I kept hiddn, it got 80% of the four-way labels right. Most importantly, it got 44 out of 45 correct in the set that took a side. Game-level seentiment measure only ever uses which side a post favoured, not whether a post is information or neither. 
+
+I also tested teh cheaper alternative. A word-counting classifier, trained on the same labels, only got the sentiment direction right 17 out of 45 times. When I replaced team names with markers for home and away, so the model could not be tripped up by not knowing which side was which, it improved to 24 out of 45, virtually a coin flip.
+
+
+![The 100 posts I held back, with my labels down the side and the prompt's across the
+top. The top-left block is the part that matters: of the 45 posts that took a side, the
+prompt never once confused rooting for the home team with rooting for the away team. Its
+single miss was an away post it called neither, and most of its other errors were
+non-rooting posts it read as rooting.](figures/label_confusion.png){width=72% fig-align="center"}
+
 ## Implications
 
 For forecasters these prices are trustworthy. I can personally attest to an extension of this, where at work we use prediction market pricing as a component of our election forecasts. They are fairly good, although have a lot of volitility. This is some evidence that they're not leaving obvious information on the table, which makes sense given the quanitity of people putting money into them. For anybody hunting an edge, it appears social sentiment isn't one, especially not at this scale. When measuring sentiment more generally, a takeaway of this research is that if direction matters, word-frequency methods will quietly fail. It takes hand-labeled data to uncover. The headline numbers of this research depend on certain analyis choices, which is why I report the whole range rather than just the best version.
 
 ## Conclusion
 
+Compiling the research done for this project, it was clear that the market held up and my hypothesis did not. Polymarket's NBA event markets were as accurate as they claimed to be. I also found no sign that fan-favourite teams were overpriced. Instead, I found that the teams the crowd backed won slightly more than the price implied, not less. This was a very small efect, and the result was not strong enough to lean on. It fell short on the method I committed to before running anything, and was the weakest in the games where the sentiment measure was most reliable. Evert version of the analysis pointed in the direct of the effect being positive, but most of them could not rule out no effect at all.
+
+What would be able to settle the question is more data. I needed more games, with more posts, likely over more years. This would take hundreds of dollars in X data to pull and LLM tokens to label. This is a problem of scale rather than design, and is clearly the next step for this project. Fan sentiment can be measured at scale, it appears to carry little information about who wins, and it is not nearly enough to beat a market that is well calibrated.

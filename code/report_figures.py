@@ -14,13 +14,14 @@ import pandas as pd
 import statsmodels.formula.api as smf
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import brier_score_loss
+from sklearn.metrics import brier_score_loss, confusion_matrix
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from statsmodels.stats.proportion import proportion_confint
 
 PROC = Path("data/processed-data")
+RAW = Path("data/raw-data")
 OUT = Path("report/figures")
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -256,7 +257,56 @@ def forecast_scores():
     print(t.round(4).to_string())
 
 
+def label_confusion():
+    """How the prompt's labels compare with mine, on the held-out posts."""
+    a = pd.read_csv(RAW / "stance_labels.csv", dtype={"post_id": str})
+    av = pd.read_csv(PROC / "stance_validation.csv", dtype={"post_id": str})
+    A = a.merge(av[["post_id", "true", "pred"]], on="post_id")
+    b = pd.read_csv(RAW / "stance_labels_gated.csv", dtype={"post_id": str})
+    bk = pd.read_csv(PROC / "stance_labels_gated_key.csv", dtype={"post_id": str})
+    b["true"] = b["LABEL"].fillna("none").str.lower()
+    B = b.merge(bk[["post_id", "game_slug", "pred"]], on=["post_id", "game_slug"])
+    cols = ["post_id", "split", "true", "pred"]
+    gold = pd.concat([A[cols], B[cols]], ignore_index=True)
+    te = gold[gold["split"] == "test"]
+
+    keys = ["home", "away", "info", "none"]
+    nice = ["rooting for\nhome", "rooting for\naway", "information", "neither"]
+    cm = confusion_matrix(te["true"], te["pred"], labels=keys)
+
+    fig, ax = plt.subplots(figsize=(7.0, 5.6), facecolor=SURFACE)
+    fig.subplots_adjust(top=0.80)
+    ramp = matplotlib.colors.LinearSegmentedColormap.from_list(
+        "blues", ["#fcfcfb", "#cde2fb", "#86b6ef", "#2a78d6", "#184f95"])
+    ax.imshow(cm, cmap=ramp, vmin=0, vmax=cm.max())
+    for i in range(4):
+        for j in range(4):
+            v = cm[i, j]
+            ax.text(j, i, str(v), ha="center", va="center", fontsize=14,
+                    color=SURFACE if v > cm.max() * 0.55 else INK)
+    ax.set_xticks(range(4)); ax.set_yticks(range(4))
+    ax.set_xticklabels(nice, fontsize=9, color=MUTED)
+    ax.set_yticklabels(nice, fontsize=9, color=MUTED)
+    ax.set_xlabel("what the prompt called it", fontsize=10.5, color=INK, labelpad=10)
+    ax.set_ylabel("what I labelled it", fontsize=10.5, color=INK, labelpad=10)
+    ax.tick_params(length=0)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.grid(False)
+
+    fig.suptitle("Where the prompt and I disagreed",
+                 fontsize=13, color=INK, x=0.02, ha="left", y=0.99)
+    fig.text(0.02, 1 - 0.34 / fig.get_figheight(),
+             "The 100 posts held back from prompt writing. Matches run down the "
+             "diagonal.", fontsize=9, color=MUTED, va="top")
+    fig.savefig(OUT / "label_confusion.png", dpi=150, bbox_inches="tight",
+                facecolor=SURFACE)
+    print(f"wrote {OUT/'label_confusion.png'}")
+    print(pd.DataFrame(cm, index=keys, columns=keys).to_string())
+
+
 if __name__ == "__main__":
+    label_confusion()
     calibration()
     crowd_vs_market()
     effect_by_posts()
