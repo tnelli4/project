@@ -41,7 +41,7 @@ def prepare(games):
 
     Games with no stance posts have an undefined stance_skew and cannot enter any
     specification, since every threshold is >=3. They are dropped here rather than
-    filtered per-spec so the permutation pool matches the analysis universe - leaving
+    filtered per-spec so the permutation pool matches the analysis universe, since leaving
     them in lets the null shuffle undefined values into samples that never held them.
     """
     g = games[games["p_home_24h"].notna() & games["stance_skew"].notna()].copy()

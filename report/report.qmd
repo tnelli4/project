@@ -53,7 +53,7 @@ The main test is whether the crowd's lean says anything about who won that the e
 
 Games with more stance posts count for more, since their ratio is more adequately measured. Every team gets its own adjustment, both as the home side and away. A team that is good therefore does not get mistaken for a team that the crowd disproportionately likes. The model also accounts for how much of the 24 hour window the posts cover, whether the game hits X's post ceiling, how ambiguous the team names were, and the dollar-volume of the market.
 
-*How the sample and prices were built: [Data collection](../technical-details/data-collection/main.ipynb#step-1---build-the-game-universe-from-polymarket). How posts became one number per game: [Data cleaning, Part 2](../technical-details/data-cleaning/main.ipynb#part-2---collapsing-posts-into-one-number-per-game).*
+*How the sample and prices were built: [Data collection](../technical-details/data-collection/main.ipynb#step-1-build-the-game-universe-from-polymarket). How posts became one number per game: [Data cleaning, Part 2](../technical-details/data-cleaning/main.ipynb#part-2-collapsing-posts-into-one-number-per-game).*
 
 ## Finding 1: The market is good at its job
 
@@ -61,7 +61,7 @@ A market is well calibrated when teams with about 70% chances of winning win abo
 
 ![Every price band landed close to the line a perfect market would follow. When the market said a home team had about a 25% chance, those teams won 25% of the time; when it said 80%, they won 74%.](figures/calibration.png){width=90% fig-align="center"}
 
-*Full analysis: [EDA, Part 3](../technical-details/eda/main.ipynb#part-3---is-the-market-calibrated)*
+*Full analysis: [EDA, Part 3](../technical-details/eda/main.ipynb#part-3-is-the-market-calibrated)*
 
 
 ## Finding 2: Fans and the market mostly agree
@@ -70,7 +70,7 @@ Fan sentiment leaned toward whichever team the market favored. The relation was 
 
 ![Teams the crowd backed won more often, but those were also the games the market already liked. The orange line is the reason the blue line alone proves nothing.](figures/crowd_vs_market.png){width=90% fig-align="center"}
 
-*Full analysis: [EDA, Part 4](../technical-details/eda/main.ipynb#part-4---do-fans-agree-with-the-market)*
+*Full analysis: [EDA, Part 4](../technical-details/eda/main.ipynb#part-4-do-fans-agree-with-the-market)*
 
 ## Finding 3: Outcome against my expectations
 
@@ -81,7 +81,7 @@ points to 4, and the bars for the two right-hand groups cross zero. A noisier
 measurement should make a real effect harder to see, not easier, so this pattern is a
 reason for caution rather than confidence.](figures/effect_by_posts.png){width=90% fig-align="center"}
 
-*Full analysis: [Supervised learning, The efficiency regression](../technical-details/supervised-learning/main.ipynb#the-efficiency-regression) and [The specification space](../technical-details/supervised-learning/main.ipynb#the-specification-space). First look: [EDA, Part 5](../technical-details/eda/main.ipynb#part-5---does-stance-survive-the-price)*
+*Full analysis: [Supervised learning, The efficiency regression](../technical-details/supervised-learning/main.ipynb#the-efficiency-regression) and [The specification space](../technical-details/supervised-learning/main.ipynb#the-specification-space). First look: [EDA, Part 5](../technical-details/eda/main.ipynb#part-5-does-stance-survive-the-price)*
 
 ## Finding 4: You can't trade on it
 
@@ -93,7 +93,7 @@ that used fan sentiment scores 0.216, a gap far too small to be meaningful. Usin
 volume without sentiment was worse than the market, and worse than every other model.
 ](figures/forecast_scores.png){width=95% fig-align="center"}
 
-*Full analysis: [Supervised learning, Target 2](../technical-details/supervised-learning/main.ipynb#target-2---game-outcome-binary)*
+*Full analysis: [Supervised learning, Target 2](../technical-details/supervised-learning/main.ipynb#target-2-game-outcome-binary)*
 
 ## How hard was it to measure what fans were saying?
 
@@ -108,13 +108,13 @@ prompt never once confused rooting for the home team with rooting for the away t
 single miss was an away post it called neither, and most of its other errors were
 non-rooting posts it read as rooting.](figures/label_confusion.png){width=72% fig-align="center"}
 
-*Prompt, labels, and scoring: [LLM usage log](../technical-details/llm-usage-log.qmd). Post-level classifier: [Supervised learning, Target 1](../technical-details/supervised-learning/main.ipynb#target-1---post-level-stance-multiclass). Whether stance is recoverable without labels: [Unsupervised learning](../technical-details/unsupervised-learning/main.ipynb#what-this-says)*
+*Prompt, labels, and scoring: [LLM usage log](../technical-details/llm-usage-log.qmd). Post-level classifier: [Supervised learning, Target 1](../technical-details/supervised-learning/main.ipynb#target-1-post-level-stance-multiclass). Whether stance is recoverable without labels: [Unsupervised learning](../technical-details/unsupervised-learning/main.ipynb#what-this-says)*
 
 ## Implications
 
 For forecasters these prices are trustworthy. I can personally attest to an extension of this, where at work we use prediction market pricing as a component of our election forecasts. They are fairly good, although have a lot of volatility. This is some evidence that they're not leaving obvious information on the table, which makes sense given the quantity of people putting money into them. For anybody hunting an edge, it appears social sentiment isn't one, especially not at this scale. When measuring sentiment more generally, a takeaway of this research is that if direction matters, word-frequency methods will quietly fail. It takes hand-labeled data to uncover. The headline numbers of this research depend on certain analysis choices, which is why I report the whole range rather than just the best version.
 
-*Stance was also tested against price movement from T-24h to T-1h: [Supervised learning, Target 3](../technical-details/supervised-learning/main.ipynb#target-3---price-movement-regression)*
+*Stance was also tested against price movement from T-24h to T-1h: [Supervised learning, Target 3](../technical-details/supervised-learning/main.ipynb#target-3-price-movement-regression)*
 
 
 

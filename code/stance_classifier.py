@@ -34,7 +34,7 @@ LABELS_CSV = RAW / "stance_labels.csv"
 POSTS_FILE = RAW / "x_posts.jsonl"
 PRED_CSV = PROCESSED / "stance_labels_pred.csv"
 
-# Haiku 4.5 — $1/$5 per MTok, halved again by the Batches API.
+# Haiku 4.5, $1/$5 per MTok, halved again by the Batches API.
 MODEL = "claude-haiku-4-5"
 MAX_TOKENS = 128          # one short JSON object; no thinking needed
 
@@ -74,8 +74,8 @@ SCHEMA = Stance.model_json_schema()
 
 # ------------------------------------------------------------------ the prompt
 # Written from the labeling rules used on the gold set. If your own edge-case
-# notes disagree with anything here, change this text rather than the code —
-# the classifier should be measuring the same construct a human was.
+# notes disagree with anything here, change this text rather than the code,
+# since the classifier should be measuring the same construct a human was.
 SYSTEM_PROMPT = """\
 You label posts from X that were written in the 24 hours before an NBA game, \
 for a study of whether fan sentiment predicts prediction-market mispricing.
@@ -219,12 +219,12 @@ def run_validate(args):
     test = [r for r in rows if r["split"] == "test"]
     if test:
         report([r["LABEL"] for r in test], [r["pred"] for r in test],
-               "HELD-OUT TEST SPLIT — the number to report")
+               "HELD-OUT TEST SPLIT, the number to report")
 
     # Tighter estimate over all 150. Not a substitute for the above: the dev
     # rows informed the prompt, so this is optimistic by some unknown amount.
     report([r["LABEL"] for r in rows], [r["pred"] for r in rows],
-           "ALL LABELED POSTS — tighter but optimistic")
+           "ALL LABELED POSTS, tighter but optimistic")
 
     # Does the model know when it is guessing?
     print("\naccuracy by self-reported confidence:")
@@ -271,7 +271,7 @@ def run_classify(args):
             "uta": "Jazz", "was": "Wizards"}
 
     posts = [json.loads(l) for l in POSTS_FILE.open() if l.strip()]
-    # Dedupe to one post per author per game — the real analysis unit, and it
+    # Dedupe to one post per author per game, the real analysis unit, and it
     # keeps us from paying to classify the same author twice.
     seen, pool = set(), []
     for p in posts:
@@ -285,11 +285,11 @@ def run_classify(args):
 
     print(f"{len(posts)} posts -> {len(pool)} after author dedupe")
 
-    # A post can match more than one game's query — a "NBA games today" listing
+    # A post can match more than one game's query, since a "NBA games today" listing
     # hits every game it names. Those rows are kept rather than deduped,
     # because the label is game-relative: the same "let's go Lakers" is `away`
     # in Lakers@Rockets and `home` in Rockets@Lakers. So the unit here is
-    # (game, post), and the batch key has to be too — post_id alone collides
+    # (game, post), and the batch key has to be too, because post_id alone collides
     # and the whole batch is rejected.
     requests = []
     for p in pool:
@@ -322,7 +322,7 @@ def run_classify(args):
     print(f"\nfinished: {batch.request_counts.succeeded} succeeded, "
           f"{batch.request_counts.errored} errored")
 
-    # Results come back in arbitrary order — key by custom_id, never position.
+    # Results come back in arbitrary order, so key by custom_id, never position.
     by_id = {}
     for result in client.messages.batches.results(batch.id):
         if result.result.type != "succeeded":

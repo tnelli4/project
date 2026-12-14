@@ -5,7 +5,7 @@ COLLECT guard, so they rebuilt the game universe from the live Gamma API and rew
 both files. Two things broke:
 
   1. The universe is paged as the 2000 most recent closed NBA events. Four days of new
-     games had pushed the oldest 18 of ours out of that window, so they vanished - 12
+     games had pushed the oldest 18 of ours out of that window, so they vanished, and 12
      of them appear in games_clean.csv.
   2. nba_games_sample.json takes every Nth usable game. With a shifted universe that
      selected a different 300 games, overlapping the collected set by 8.
@@ -37,7 +37,7 @@ GAME_SLUG = re.compile(r"^nba-([a-z]{2,3})-([a-z]{2,3})-(\d{4}-\d{2}-\d{2})$")
 
 
 def get_json(url, tries=3):
-    """Accept header is not optional - Gamma returns 406 without it."""
+    """Accept header is not optional; Gamma returns 406 without it."""
     request = urllib.request.Request(
         url, headers={"User-Agent": "dsan5000-project/1.0",
                       "Accept": "application/json"})
@@ -124,7 +124,7 @@ def main():
     (RAW / "nba_games_all.json").write_text(json.dumps(merged, indent=1))
 
     # Rebuild the sample from the slugs actually priced on 12/9, in their original
-    # order. Do not re-derive it by position - that is what broke it.
+    # order. Do not re-derive it by position, which is what broke it.
     sample = [by_slug[s] for s in snapshot_slugs if s in by_slug]
     (RAW / "nba_games_sample.json").write_text(json.dumps(sample, indent=1))
 

@@ -49,7 +49,7 @@ def abbrev_to_nickname(games):
 
     Verified on the full file: all 30 abbreviations resolve to exactly one
     nickname. (The same check also showed `outcomes` is ordered (away, home)
-    in all 1,456 games, which settles the price-to-home-team mapping — but
+    in all 1,456 games, which settles the price-to-home-team mapping, but
     this function does not depend on that.)
     """
     cand = {}
