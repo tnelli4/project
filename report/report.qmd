@@ -55,3 +55,10 @@ using games it had never seen. The market price on its own scores 0.217; the bes
 that used fan sentiment scores 0.216, a gap far too small to be meaningful. Using post
 volume without sentiment was worse than the market, and worse than every other model.
 ](figures/forecast_scores.png){width=95% fig-align="center"}
+
+## Implications
+
+For forecasters these prices are trustworthy. I can personally attest to an extension of this, where at work we use prediction market pricing as a component of our election forecasts. They are fairly good, although have a lot of volitility. This is some evidence that they're not leaving obvious information on the table, which makes sense given the quanitity of people putting money into them. For anybody hunting an edge, it appears social sentiment isn't one, especially not at this scale. When measuring sentiment more generally, a takeaway of this research is that if direction matters, word-frequency methods will quietly fail. It takes hand-labeled data to uncover. The headline numbers of this research depend on certain analyis choices, which is why I report the whole range rather than just the best version.
+
+## Conclusion
+
