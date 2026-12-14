@@ -26,14 +26,14 @@ Even though each post mentioned the Lakers, they each got a different label. The
 
 ## Finding 1: The market is good at its job
 
-A market is well calibrated when teams with about 70% chances of winning, win about 70% of the time. I broke the markets pricing into five  groups. The true outcomes matched the market price, with a mean miss of 5.8 percentage points. Each price group had only about 50 games, so a small gap was expected. There was also no systematic tilt toward favourites or longshots in the NBA event markets. This was somewhat surprising as it is a classic bias in betting markets. NBA prediction markets work, and finding information the price had missed would be a real result.
+A market is well calibrated when teams with about 70% chances of winning win about 70% of the time. In order to test this, I broke the market's pricing into five groups. The true outcome rate in each grouping matched the market price, with a mean miss of 5.8 percentage points. A small gap was expected due to the small quantity of games in each grouping, about 50. There was also no systematic tilt toward favorites or longshots in the NBA event markets which was somewhat surprising, as it is a classic bias in betting markets. NBA prediction markets work well, and finding information the price had missed would be a real result.
 
 ![Every price band landed close to the line a perfect market would follow. When the market said a home team had about a 25% chance, those teams won 25% of the time; when it said 80%, they won 74%.](figures/calibration.png){width=90% fig-align="center"}
 
 
 ## Finding 2: Fans and the market mostly agree
 
-Fan sentiment leaned toward whichever team the market favoured. The relation was clear, albeit not perfect. Teams the crowd supported on X did win more often: the home team won 40% of the time when fans were against it, and 74% when fans leaned toward it. This does not prove anything. Fans agree with the price, and the price predicts outcomes, so  fan sentiment looks predictive in this format. The real test is what's left after controlling for and removing the effect of the price.
+Fan sentiment leaned toward whichever team the market favored. The relation was clear, albeit not perfect. Teams the crowd supported on X  won more often since the home team won 40% of the time when fans were against it, and 74% when fans leaned toward it. This does not prove anything since fans agree with the price, and the price predicts outcomes, so fan sentiment looks predictive in this format. The real test is what's left after controlling for and removing the effect of the price.
 
 ![Teams the crowd backed won more often, but those were also the games the market already liked. The orange line is the reason the blue line alone proves nothing.](figures/crowd_vs_market.png){width=90% fig-align="center"}
 
