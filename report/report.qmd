@@ -28,11 +28,15 @@ Below are examples of posts the night of a Lakers game against the Magic. The LL
 
 Even though each post mentioned the Lakers, they each got a different label. The model was able to pick apart when somebody was rooting for a team, rooting for their opponent, citing information about the game, or even if the posts were referencing a game on a different day with a shared team.
 
+*How the sample and prices were built: [Data collection](../technical-details/data-collection/main.ipynb#step-1---build-the-game-universe-from-polymarket). How posts became one number per game: [Data cleaning, Part 2](../technical-details/data-cleaning/main.ipynb#part-2---collapsing-posts-into-one-number-per-game).*
+
 ## Finding 1: The market is good at its job
 
 A market is well calibrated when teams with about 70% chances of winning win about 70% of the time. In order to test this, I broke the market's pricing into five groups. The true outcome rate in each grouping matched the market price, with a mean miss of 5.8 percentage points. A small gap was expected due to the small quantity of games in each grouping, about 50. There was also no systematic tilt toward favorites or longshots in the NBA event markets which was somewhat surprising, as it is a classic bias in betting markets. NBA prediction markets work well, and finding information the price had missed would be a real result.
 
 ![Every price band landed close to the line a perfect market would follow. When the market said a home team had about a 25% chance, those teams won 25% of the time; when it said 80%, they won 74%.](figures/calibration.png){width=90% fig-align="center"}
+
+*Full analysis: [EDA, Part 3](../technical-details/eda/main.ipynb#part-3---is-the-market-calibrated)*
 
 
 ## Finding 2: Fans and the market mostly agree
@@ -40,6 +44,8 @@ A market is well calibrated when teams with about 70% chances of winning win abo
 Fan sentiment leaned toward whichever team the market favored. The relation was clear, albeit not perfect. Teams the crowd supported on X  won more often since the home team won 40% of the time when fans were against it, and 74% when fans leaned toward it. This does not prove anything since fans agree with the price, and the price predicts outcomes, so fan sentiment looks predictive in this format. The real test is what's left after controlling for and removing the effect of the price.
 
 ![Teams the crowd backed won more often, but those were also the games the market already liked. The orange line is the reason the blue line alone proves nothing.](figures/crowd_vs_market.png){width=90% fig-align="center"}
+
+*Full analysis: [EDA, Part 4](../technical-details/eda/main.ipynb#part-4---do-fans-agree-with-the-market)*
 
 ## Finding 3: Outcome against my expectations
 
@@ -50,6 +56,8 @@ points to 4, and the bars for the two right-hand groups cross zero. A noisier
 measurement should make a real effect harder to see, not easier, so this pattern is a
 reason for caution rather than confidence.](figures/effect_by_posts.png){width=90% fig-align="center"}
 
+*Full analysis: [Supervised learning, The efficiency regression](../technical-details/supervised-learning/main.ipynb#the-efficiency-regression) and [The specification space](../technical-details/supervised-learning/main.ipynb#the-specification-space). First look: [EDA, Part 5](../technical-details/eda/main.ipynb#part-5---does-stance-survive-the-price)*
+
 ## Finding 4: You can't trade on it
 
 The application of this research would be to test the stance feature alongside prediction market price in a forecast of game outcome. When making these forecasting models, every one built, including ones with fan sentiment, performed about the same as using the market price. Models that used post volume instead of direction were the worst of the forecasts made. The statistical signal of the stance was extremely weak, and this comes through in the applied forecasts using it. Fitting a model on the price alone didn't improve on simply using the price, which is what you'd expect when the price is already accurate, as determined in finding 1.
@@ -59,6 +67,8 @@ using games it had never seen. The market price on its own scores 0.217; the bes
 that used fan sentiment scores 0.216, a gap far too small to be meaningful. Using post
 volume without sentiment was worse than the market, and worse than every other model.
 ](figures/forecast_scores.png){width=95% fig-align="center"}
+
+*Full analysis: [Supervised learning, Target 2](../technical-details/supervised-learning/main.ipynb#target-2---game-outcome-binary)*
 
 ## How hard was it to measure what fans were saying?
 
@@ -73,9 +83,13 @@ prompt never once confused rooting for the home team with rooting for the away t
 single miss was an away post it called neither, and most of its other errors were
 non-rooting posts it read as rooting.](figures/label_confusion.png){width=72% fig-align="center"}
 
+*Prompt, labels, and scoring: [LLM usage log](../technical-details/llm-usage-log.qmd). Post-level classifier: [Supervised learning, Target 1](../technical-details/supervised-learning/main.ipynb#target-1---post-level-stance-multiclass). Whether stance is recoverable without labels: [Unsupervised learning](../technical-details/unsupervised-learning/main.ipynb#what-this-says)*
+
 ## Implications
 
 For forecasters these prices are trustworthy. I can personally attest to an extension of this, where at work we use prediction market pricing as a component of our election forecasts. They are fairly good, although have a lot of volatility. This is some evidence that they're not leaving obvious information on the table, which makes sense given the quantity of people putting money into them. For anybody hunting an edge, it appears social sentiment isn't one, especially not at this scale. When measuring sentiment more generally, a takeaway of this research is that if direction matters, word-frequency methods will quietly fail. It takes hand-labeled data to uncover. The headline numbers of this research depend on certain analysis choices, which is why I report the whole range rather than just the best version.
+
+*Stance was also tested against price movement from T-24h to T-1h: [Supervised learning, Target 3](../technical-details/supervised-learning/main.ipynb#target-3---price-movement-regression)*
 
 ## Conclusion
 
