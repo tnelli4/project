@@ -12,6 +12,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import brier_score_loss
+from sklearn.model_selection import StratifiedKFold, cross_val_predict
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 from statsmodels.stats.proportion import proportion_confint
 
 PROC = Path("data/processed-data")
@@ -178,7 +184,80 @@ def effect_by_posts():
     print(t.round(1).to_string(index=False))
 
 
+def forecast_scores():
+    """Finding 4: nothing beats simply using the market price."""
+    g = pd.read_csv(PROC / "games_clean.csv")
+    e = g[g["eligible"] & g["p_home_24h"].notna()].copy()
+    e["cens"] = (e["censored"] == True).astype(int)
+    e["both_amb"] = (e["both_ambiguous"] == True).astype(int)
+    e["hours_covered"] = e["hours_covered"].fillna(e["hours_covered"].median())
+    y = e["home_win"].values
+
+    def cv_brier(cols, model=None, n_rep=10):
+        if model is None:   # `model or ...` calls __len__ on an unfitted forest
+            model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
+        out = []
+        for r in range(n_rep):
+            cv = StratifiedKFold(5, shuffle=True, random_state=5000 + r)
+            pr = cross_val_predict(model, e[cols], y, cv=cv, method="predict_proba")[:, 1]
+            out.append(brier_score_loss(y, np.clip(pr, 1e-6, 1 - 1e-6)))
+        return float(np.mean(out))
+
+    rf = RandomForestClassifier(n_estimators=400, min_samples_leaf=10, random_state=5000)
+    full = ["logit_p_home_24h", "stance_skew", "hours_covered", "cens",
+            "both_amb", "log_volume"]
+    scores = {
+        "always predict 55%, the\nleague-wide home-win rate":
+            brier_score_loss(y, np.full(len(e), y.mean())),
+        "price + how much was posted,\nbut not which side":
+            cv_brier(["logit_p_home_24h", "mention_share", "n_posts"]),
+        "price + sentiment +\ndata-quality controls": cv_brier(full),
+        "flexible model (random forest),\nall of the above": cv_brier(full, rf, n_rep=3),
+        "a model fitted to the price": cv_brier(["logit_p_home_24h"]),
+        "the market price, used as-is":
+            brier_score_loss(y, e["p_home_24h"].values),
+        "price + fan sentiment": cv_brier(["logit_p_home_24h", "stance_skew"]),
+    }
+    t = pd.Series(scores).sort_values(ascending=False)
+    mkt = scores["the market price, used as-is"]
+
+    fig, ax = plt.subplots(figsize=(9.0, 4.4), facecolor=SURFACE)
+    ax.axvline(mkt, color=INK, lw=1.2, ls=":", zorder=1)
+    ax.hlines(range(len(t)), mkt, t.values, color=FAINT, lw=2, zorder=2)
+    ax.scatter(t.values, range(len(t)), s=85, color=ACCENT, zorder=3,
+               edgecolor=SURFACE, linewidth=1.5)
+    for i, v in enumerate(t.values):
+        left = v < mkt
+        ax.text(v + (-0.0013 if left else 0.0013), i, f"{v:.3f}", va="center",
+                ha="right" if left else "left", fontsize=9, color=MUTED)
+    ax.set_yticks(range(len(t)))
+    ax.set_yticklabels(t.index, fontsize=8.5, color=MUTED)
+    ax.set_ylim(-0.7, len(t) - 0.3)
+    ax.set_xlim(0.2095, 0.2535)
+    ax.set_xlabel("how far off the forecasts were on average (lower is better)",
+                  fontsize=9.5, color=MUTED)
+    ax.set_facecolor(SURFACE)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.tick_params(length=0, colors=MUTED, labelsize=9)
+    ax.grid(True, axis="x", color=FAINT, lw=0.8)
+    ax.grid(False, axis="y")
+    ax.set_axisbelow(True)
+
+    fig.suptitle("Nothing forecast better than the market price",
+                 fontsize=13, color=INK, x=0.02, ha="left", y=0.99)
+    fig.text(0.02, 1 - 0.36 / fig.get_figheight(),
+             "Dotted line is the market price used as-is. Every model lands within a "
+             "whisker of it, and the gaps are too small to be real.",
+             fontsize=9, color=MUTED, va="top")
+    fig.savefig(OUT / "forecast_scores.png", dpi=150, bbox_inches="tight",
+                facecolor=SURFACE)
+    print(f"wrote {OUT/'forecast_scores.png'}")
+    print(t.round(4).to_string())
+
+
 if __name__ == "__main__":
     calibration()
     crowd_vs_market()
     effect_by_posts()
+    forecast_scores()
