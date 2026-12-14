@@ -2,46 +2,75 @@
 title: "Progress log"
 ---
 
-Use this page to track your progress and keep a log of your contributions to the project, please update this each time you work on your project, it is generally a good habit to adopt.
+Solo project. Each session below is one working block, in order.
 
-If you are working as a team, at the end, you can duplicate the project and add it to your individual portfolio websites. If you do, you **MUST** retain attribution to your teammates. Removing attribution would constitute plagiarism.
+Tommy Carpinelli, [About me](../about.qmd)
 
-## To-do
+## Session 1
 
-* [ ] Explore possible topics by brainstorming with GPT 
-* [ ] write a technical methods sections for K-means
-* [ ] write a technical methods sections for PCA
+* [x] Set up the repository, `.gitignore`, and first push. Confirmed the data folders and build output are excluded from version control.
+* [x] Claimed the topic and confirmed GU Domains hosting works.
+* [x] Reworded the research question from causal to predictive, after concluding the design cannot identify causality.
+* [x] Drafted the five research questions.
+* [x] Built the data-collection notebook: Polymarket game universe, 300-game sample, price snapshots, X query, and a checkpointed collector with a spend cap.
+* [x] Spent $0.88 on 5 games to verify the X account and collector end to end.
 
-... etc 
+## Session 2
 
-## Member-1:
+* [x] Collected a 26-game pilot slice: 937 posts, $4.69.
+* [x] Checked author diversity at scale. 841 distinct authors across 937 posts, busiest account 1.7%.
+* [x] Found two problems: 14 of 26 games hit X's 50-post ceiling, and ambiguous team names returned far fewer posts than distinctive ones.
+* [x] Threw out the pilot labeling set, since it was drawn from query versions I had already abandoned. Rebuilt it from real production posts: 150 rows, pre-committed 100 dev / 50 test split.
 
-Provide their name, a link to their "About Me" page.
+## Session 3
 
-Also, describe a log of their project roles.
+* [x] Verified that the home team is the second abbreviation in each market slug. Across 1,445 games that team wins 54.7%, matching NBA home advantage. Getting this backwards would have flipped every label silently.
+* [x] Hand-labelled 150 posts: 37 home, 25 away, 22 info, 66 none.
+* [x] Measured the real stance yield at 41%, well below what the pilot projected. This set the minimum-posts threshold used later in cleaning.
+* [x] Decided to gate ambiguous team names in **every** matchup rather than only some, so each team carries a constant retrieval penalty that a team fixed effect can absorb.
 
-**Weekly project contribution log:**
+## Session 4
 
+* [x] Built and validated the stance classifier (`code/stance_classifier.py`) using Haiku 4.5 with structured outputs. 76% accuracy on the held-out 50, and 61 of 62 stance posts got the right side.
+* [x] Found and fixed a mismatch between my labeling rule and the prompt, which moved macro F1 from 0.69 to 0.76.
+* [x] Collected all 300 sampled games: 9,072 posts, ~6,400 authors, $45.36 total.
+* [x] Caught three bugs that were failing silently rather than erroring. Empty price histories returned with HTTP 200, a bad spend estimate that aborted runs while printing "Collection finished," and post IDs colliding across games.
+* [x] Submitted the classification batch, 8,360 requests, ~$3.95.
 
-**T: 10-15-2024** 
+## Session 5
 
-* [x] Coordinate with team member to set up weekly meeting time 
+* [x] Classification finished. 8,360 of 8,360 succeeded, 0 errors.
+* [x] Measured split-half reliability of the game-level stance measure at 0.908, which put the attenuation at about 9%.
+* [x] Drew a fresh, blind set of 50 posts from the gated games and re-scored the classifier on the data I actually analyze: 84% accuracy, 27 of 27 on direction. Pooled with the first set, 88 of 89 on direction.
+* [x] Confirmed the confidence scores are not a usable filter, since 94% of predictions are high-confidence.
+* [x] Settled the minimum-posts threshold at 3 with inverse-variance weighting, since reliability barely improves at higher cutoffs while the sample drops sharply.
+* [x] Built the data-cleaning notebook and produced the post-level and game-level tables.
 
+## Session 6
 
-**M: 10-14-2024** 
+* [x] Wrote the EDA notebook: sample composition, univariate distributions, market calibration, and the first look at stance against outcomes.
+* [x] Found the market is well calibrated with no favorite-longshot bias.
+* [x] Found the stance effect runs **opposite** to my original hypothesis. Fan-favored teams beat their price rather than falling short of it.
+* [x] Added further tests to poke at that result rather than accept it.
+* [x] Built the specification curve over 1,062 analysis choices and finished the supervised-learning notebook.
 
-* [x] Do a first draft of the project landing page 
+## Session 7
 
+* [x] Wrote the unsupervised-learning notebook covering embeddings, PCA, and clustering, which confirmed stance direction is not recoverable from the text without labels, justifying the LLM classifier.
+* [x] Recovered the game universe after accidentally re-running the collector, and added a guard against it happening again.
+* [x] Wrote the landing page: overview, research questions, audience, motivation, and the data outline.
+* [x] Finished the literature review and added citations to `references.bib`.
+* [x] Wrote the About Me page and added photos.
+* [x] Fixed some factual misstatements I had made in the first draft of the landing page.
+* [x] Started the report, finishing the introduction and beginning the findings.
 
-## Member-2
+## Session 8
 
-Provide their name, a link to their "About Me" page.
+* [x] Wrote all four findings sections of the report, with a figure for each.
+* [x] Wrote the sentiment-measurement section and added the label confusion matrix.
+* [x] Drafted the implications, limitations, and future work sections, leading with the sample-size limitation.
+* [x] Added cross-links from the report to the relevant technical pages.
+* [x] Added citations and the data and methods section.
+* [x] Removed the assignment instructions from every page.
+* [x] Finished remaining clean up pieces of project.
 
-Also, describe a log of their project roles.
-
-**Weekly project contribution log:**
-
-
-**W: 10-16-2024** 
-
-* [x] Attend first group meeting

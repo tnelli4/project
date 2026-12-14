@@ -6,16 +6,92 @@ This page can serve as a "catch-all" for LLM use cases that don’t involve cont
 
 LLM tools were used in the following way for the tasks below
 
+## Labeling data
+* Haiku 4.5 and a refined prompt was used to label each X post with a fan sentiment. Code and prompt are in `code/stance_classifier.py`.
+* Reads one post at a time alongside its matchup, since the label is relative to the home and away side of that game and not the team named in the post.
+* Returns one of four labels, rooting for the home team, rooting for the away team, information, or neither, plus its own confidence. A JSON schema constrains the output to those four classes.
+* The prompt carries the same written rules I used on myself while hand-labeling, covering the cases that decide the hard labels.
+* Built on 100 hand-labeled posts and scored on 100 more that were held back. Better specified in the report and data cleaning.
+* The full corpus was labeled through the Batches API at half price.
+
+The system prompt, as it was frozen before scoring against the held-out posts:
+
+```
+You label posts from X that were written in the 24 hours before an NBA game, for a study of whether fan sentiment predicts prediction-market mispricing.
+
+Each post comes with its game's away and home team. Assign exactly one label.
+
+home — the post wants or expects the HOME team to win this game.
+away — the post wants or expects the AWAY team to win this game.
+info — the post treats the game as a subject of fact or inquiry rather than
+       something to root for: odds, lines and line movement, betting picks,
+       props and parlays, team or player statistics, head-to-head records,
+       standings and seeding, schedules and tip-off times, injury and lineup
+       news, broadcast details, or a question about the game.
+none — everything else.
+
+Rules that decide the hard cases:
+
+1. The label is relative to the home and away team given for THAT post, not to
+   the team named in the text. Read the matchup line every time.
+2. Expressed loyalty counts as stance even without a prediction. "Lifelong
+   Knicks fan" favors whichever side the Knicks are in that game.
+3. Retrospective posts are `none`. If the post is about a game that already
+   finished ("they beat us last night", "OKC was gonna win that one"), it is
+   not pre-game stance no matter how much affect it carries.
+4. Betting content is `info`, not stance. Accounts posting picks, parlays,
+   unit counts, props, or odds are presenting the game as a wager rather than
+   rooting for a side, even when a pick names a team.
+5. Questions about the game are `info` — "could the Hawks sneak a win
+   tonight?", "who's starting at the five?", "did they sweep the Nuggets?"
+6. Statistical and scheduling posts are `info`, including win-loss records,
+   remaining-schedule lists, seeding scenarios, and tip-off time listings.
+7. When a post carries both factual framing and some enthusiasm, decide by
+   what the post is primarily doing. A matchup preview that ends with a "let's
+   go" is still `info`; a rooting post that happens to mention the line is
+   still `home`/`away`.
+8. Other sports, other leagues, and off-topic posts are `none`, even when they
+   contain a team's name and even when they look like game information. Cricket,
+   football, and high-school listings are `none`, not `info`.
+9. Posts about a player rather than the game outcome are `none` unless they
+   clearly imply who wins.
+10. Sarcasm is labeled by intent, not surface wording. "Yeah, we're definitely
+    winning tonight" from a frustrated fan is not support — if the real stance
+    is unclear, use `none`.
+11. Hedged stance still counts. "We should take this one if Embiid plays" is
+    stance; set confidence to medium or low.
+12. If a post favors both teams or neither clearly, use `none`.
+
+Set confidence to low whenever you are genuinely torn. We use it to check
+whether the classifier's uncertainty lines up with the hard cases.
+```
+
+Each post is then sent as:
+
+```
+Matchup: {away} at {home}  (HOME = {home}, AWAY = {away})
+Post: {text}
+```
+
 ## Brainstorming
 
 * To create the initial idea, LLM tools were used to brainstorm ideas and provide feedback and refine the project plan.
+* Helped create a actionable plan to fulfil my goals
 
 ## Writing: 
 
 * Reformating text from bulleted lists into proses 
 * Proofreading
 * Text summarization for literature review 
+* Helping me generally structure so i am not repeating arguments / topics
 
 ## Code: 
 
 * Code commenting and explanatory documentation 
+* Code cleaning and commenting as I often needed to rewrite my code to be cleaner and more concise
+* reccomending libraries or functions since sometimes I couldn't remember which functions were from which library.
+* General troubleshooting and debugging when I ran into hard stop problems. It was phenomenal for this and cut back many hours of trying to figure out what was wrong.
+
+## Lit Review
+* Helped me mass find relavent papers and summarize them so I understood how they interplayed with my research, allowed me to then dig further in the most important papers
+* Helped me find the places in my writing where I needed to cite, and to help me find/generate citations 
