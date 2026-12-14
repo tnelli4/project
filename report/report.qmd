@@ -1,5 +1,60 @@
 # Final Report
 
+
+
+
+## Introduction
+
+Sports are one of America's most watched and discussed topics. The NBA is one of the most popular sports leagues in the world, attracting millions of viewers and generating billions in revenue. The chatter before the game is a part of the experience. It used to be through the newspaper or morning radio shows; now it's primarily through social media. A growing part of the modern sports experience has been through online sports betting, specifically prediction markets. While thousands of people are posting about a game on social media, a growing share is also putting their money where their mouth is, betting on the outcome of the game. Do the posts of fans on social media have any predictive information about the outcome of the game? And if so, is that information reflected in the price of the prediction market? This project aims to analyze the relationship between fan sentiment and market efficiency in NBA prediction markets.
+
+Prediction markets can be viewed as the culmination of information. People will place bets on the outcome of a game based on their knowledge, analysis, and intuition. For example, a bet could be placed because someone knows that a key player is injured. It is important to note that not all trades/bets are informed. Some people placing money on the games moneyline are just fans. It would be conventional logic to assume that fans overrate their team, so the fan-favourite teams get overpriced, therefore the events true outcome should happen less than the price indicates. This idea appears in one study, where in 33,000 NBA games, bookmakers already profit from exactly this, by shifting the price against popular teams. I expected prediction makets to show the same thing. 
+
+I wanted to test this idea of fan sentiments' relation to the bookmakers' line, but using a prediction market's price instead. First, I collected NBA Polymarket data. 300 NBA games (not all usable) across a full season, prices recorded 24 hours, 12 hours, and 1 hour before tipoff. To gauge sentiment, I collected 9,072 posts from X in the 24 hours before each game, from 6,432 different people ($45.36 of data). Each post was then read by an AI model with a specific prompt to sort each post into rooting for the home team, the away team, just information, or neither. To test the AI labeling, I hand-labeled 200 X posts myself, using half the posts to refine the prompt and kept the other half hidden to test it. Then each game got a ratio of how lopsided the crowd support was.
+
+Below are examples of posts the night of a Lakers game against the Magic. The LLM sees every post with the matchup line first, so it knows which team was at home.
+
+**Matchup: Magic at Lakers (HOME = Lakers, AWAY = Magic)**
+
+| Post | Label |
+|---|---|
+| **\@hotplayerf** Lakers gonna win today 😌 | rooting for the home team |
+| **\@LakersNation \@TrevorLane** Magic is young, athletic and can run....Lakers have no chance ... Orlando 129-108 | rooting for the away team |
+| Lakers vs. Magic tonight. Who will win? | information |
+| **\@BetsByItachi \@HiddenNBA** Celtics might sweep the lakers. | neither |
+
+Even though each post mentioned the Lakers, they each got a different label. The model was able to pick apart when somebody was rooting for a team, rooting for their opponent, citing information about the game, or even if the posts were referencing a game on a different day with a shared team.
+
+## Finding 1: The market is good at its job
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 **Audio instructions:** 
 
 If you want, you can listen to the instructions:
