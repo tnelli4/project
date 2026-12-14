@@ -2,7 +2,7 @@
 
 Reports the three numbers the project actually depends on:
 
-1. Overall accuracy and macro F1 -- comparable to the 76% / 0.76 measured on
+1. Overall accuracy and macro F1, comparable to the 76% / 0.76 measured on
    the hybrid-query games, but now on the analyzed distribution.
 2. Directional accuracy on stance posts. `stance_skew` is built from
    home-vs-away, so a post sent to the wrong *side* is the only error that
@@ -64,7 +64,7 @@ def main():
             print(f"  {pid}  {lab!r}")
         return
     if unlabeled:
-        print(f"{unlabeled} of {len(gold_rows)} rows still unlabeled -- "
+        print(f"{unlabeled} of {len(gold_rows)} rows still unlabeled. "
               "fill in the LABEL column, then re-run.")
         if not pairs:
             return

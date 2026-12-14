@@ -9,7 +9,7 @@ about the analyzed data.
 
 Two design points that matter:
 
-1. The emitted CSV is **blind** -- it carries no predicted label. Predictions
+1. The emitted CSV is **blind**, carrying no predicted label. Predictions
    go to a separate key file. Seeing the classifier's answer while labeling
    would anchor the labels and inflate agreement.
 2. All 50 rows are test. This set is for measurement, not prompt tuning. The
