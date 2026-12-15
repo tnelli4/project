@@ -11,6 +11,9 @@ _site/
 
 .DS_Store
 
+__pycache__/
+*.pyc
+
 keys.env
 /.quarto/
 **/*.quarto_ipynb
