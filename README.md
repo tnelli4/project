@@ -11,8 +11,8 @@ The short answer is that Polymarket's NBA markets are well calibrated, fan-favou
 teams slightly beat their price rather than falling short of it, and no forecast built
 on the sentiment measure beats the raw market price out of sample.
 
+Live site: <https://tcarp.georgetown.domains/DSAN5000Final/>
 Repository: <https://github.com/tnelli4/project>
-Deployed by `build.sh` to Georgetown Domains at `public_html/dsan-5000-finalproj/`.
 
 ## Layout
 

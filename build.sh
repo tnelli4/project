@@ -52,7 +52,7 @@ fi
 printf 'Would you like to push to GU domains? (y/n)? '
 read answer
 if [ "$answer" != "${answer#[Yy]}" ] ;then
-    rsync -alvr --delete _site/* tcarp@gtown.reclaimhosting.com:/home/tcarp/public_html/dsan-5000-finalproj/
+    rsync -alvr --delete _site/* tcarp@gtown.reclaimhosting.com:/home/tcarp/public_html/DSAN5000Final/
 else
     echo NOT PUSHING TO GU DOMAINS!
 fi
